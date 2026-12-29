@@ -66,7 +66,7 @@ jobs:
       baseline_run_id: ${{ steps.performance-gate.outputs.baseline_run_id }}
       nextjs_baseline_run_id: ${{ steps.performance-gate.outputs.nextjs_baseline_run_id }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -80,7 +80,7 @@ jobs:
     if: needs.gate.outputs.run_nextjs == 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -97,7 +97,7 @@ jobs:
     if: needs.gate.outputs.run_python == 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -152,7 +152,7 @@ jobs:
       CELERY_RESULT_BACKEND: redis://localhost:6379/1
       DJANGO_CACHE_URL: redis://localhost:6380/0
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -172,7 +172,7 @@ jobs:
     if: needs.gate.outputs.run_k6 == 'true' && needs.gate.outputs.run_k6_smoke == 'true'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -191,7 +191,7 @@ jobs:
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.run_async_resilience == true)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
@@ -209,7 +209,7 @@ jobs:
       actions: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
