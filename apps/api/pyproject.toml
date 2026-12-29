@@ -45,6 +45,7 @@ python_files = ["tests.py", "test_*.py", "*_tests.py"]
 testpaths = [
   "config",
   "health",
+  "auth_api",
   "jobs",
   "../../libs/modules/example/example",
   "../../libs/generics/perf/outcometrik_perf",

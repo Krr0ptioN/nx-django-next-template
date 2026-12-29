@@ -106,6 +106,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "wireup.integration.django",
     "health",
+    "auth_api.apps.AuthApiConfig",
     "example.apps.ExampleConfig",
     "jobs.apps.JobsConfig",
 ]
