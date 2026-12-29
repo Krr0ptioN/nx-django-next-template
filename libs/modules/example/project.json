@@ -1,0 +1,16 @@
+{
+  "name": "api-example",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/modules/example/example",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "command": "uv run ruff check ../../libs/modules/example && uv run ruff format --check ../../libs/modules/example",
+      "options": { "cwd": "apps/api" }
+    },
+    "test": {
+      "command": "uv run pytest ../../libs/modules/example/example",
+      "options": { "cwd": "apps/api" }
+    }
+  }
+}

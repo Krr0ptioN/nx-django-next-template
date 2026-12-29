@@ -1,0 +1,17 @@
+packages:
+  - apps/web
+  - libs/ui/*
+  - libs/ui/modules/*
+  - tools/*
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  nx: true
+  sharp: true
+  unrs-resolver: true
+  workerd: true
+overrides:
+  less: 4.9.1
+  '@vitest/mocker': 4.1.12
+  minimatch@11: 11.0.10
+  terser: 5.51.4

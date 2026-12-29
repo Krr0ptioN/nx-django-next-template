@@ -1,0 +1,55 @@
+name: Set up workspace
+description: Install the repository's Node, pnpm, Python and uv tooling, then install workspace dependencies.
+
+inputs:
+  install-dependencies:
+    description: Install JavaScript workspace dependencies with pnpm.
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up pnpm
+      uses: pnpm/action-setup@v6.1.0
+      with:
+        version: 12.16.1
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v5
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        cache-dependency-glob: '**/uv.lock'
+
+    - name: Cache workspace node_modules
+      if: inputs.install-dependencies == 'true'
+      uses: actions/cache@v5
+      id: node-modules-cache
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          libs/*/*/node_modules
+        key: ${{ runner.os }}-node-modules-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-node-modules-
+
+    - name: Install workspace dependencies
+      if: inputs.install-dependencies == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile --prefer-offline
+
+    - name: Cache Nx computation cache
+      uses: actions/cache@v5
+      with:
+        path: .nx/cache
+        key: ${{ runner.os }}-nx-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-nx-
+

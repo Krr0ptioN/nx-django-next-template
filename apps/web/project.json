@@ -1,0 +1,71 @@
+{
+  "name": "web",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/web",
+  "projectType": "application",
+  "targets": {
+    "serve": {
+      "command": "next dev",
+      "continuous": true,
+      "options": {
+        "cwd": "apps/web"
+      }
+    },
+    "build": {
+      "command": "next build",
+      "options": {
+        "cwd": "apps/web"
+      },
+      "inputs": [
+        "production",
+        "^production",
+        { "env": "API_UPSTREAM" }
+      ],
+      "outputs": ["{projectRoot}/.next"]
+    },
+    "analyze": {
+      "command": "next analyze",
+      "options": {
+        "cwd": "apps/web"
+      },
+      "cache": false
+    },
+    "start": {
+      "command": "next start",
+      "options": {
+        "cwd": "apps/web"
+      },
+      "dependsOn": ["build"]
+    },
+    "lint": {
+      "command": "eslint . --ignore-pattern '.next/**'",
+      "options": {
+        "cwd": "apps/web"
+      }
+    },
+    "test": {
+      "command": "vitest run",
+      "options": {
+        "cwd": "apps/web"
+      }
+    },
+    "e2e": {
+      "command": "playwright test",
+      "options": {
+        "cwd": "apps/web"
+      },
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "deploy": {
+      "command": "opennextjs-cloudflare build --skipNextBuild && opennextjs-cloudflare deploy",
+      "options": {
+        "cwd": "apps/web"
+      },
+      "dependsOn": ["build"]
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p apps/web/tsconfig.json"
+    }
+  }
+}

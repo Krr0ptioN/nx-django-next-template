@@ -1,0 +1,229 @@
+name: Performance
+
+on:
+  pull_request:
+    types: [synchronize, reopened, edited, labeled]
+  push:
+    branches: [main]
+    paths:
+      - 'apps/api/**'
+      - 'apps/observe-perf/**'
+      - 'libs/generics/perf/**'
+      - 'libs/modules/**'
+      - 'performance/**'
+      - 'infra/compose.load.yaml'
+      - '.github/workflows/performance.yml'
+  schedule:
+    # Weekly baseline refresh on main (Mondays at 03:00 UTC)
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      run_k6_smoke:
+        description: Run the k6 smoke load test against the isolated Gunicorn + PG 16 stack
+        type: boolean
+        required: false
+        default: true
+      fail_on_regression:
+        description: Fail when Python or DB benchmarks regress beyond threshold vs main baseline
+        type: boolean
+        required: false
+        default: true
+      fail_on_target_miss:
+        description: Fail when any DB or k6 workload misses its p95/query budget in targets.json
+        type: boolean
+        required: false
+        default: true
+      run_async_resilience:
+        description: Run the real-component async pressure, recovery, and reconciliation profile
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Evaluate Triggers & Baseline
+    runs-on: ubuntu-24.04
+    outputs:
+      should_run: ${{ steps.performance-gate.outputs.should_run }}
+      should_comment: ${{ steps.performance-gate.outputs.should_comment }}
+      can_promote: ${{ steps.performance-gate.outputs.can_promote }}
+      run_k6_smoke: ${{ steps.performance-gate.outputs.run_k6_smoke }}
+      run_nextjs: ${{ steps.performance-gate.outputs.run_nextjs }}
+      run_python: ${{ steps.performance-gate.outputs.run_python }}
+      run_db: ${{ steps.performance-gate.outputs.run_db }}
+      run_k6: ${{ steps.performance-gate.outputs.run_k6 }}
+      fail_on_regression: ${{ steps.performance-gate.outputs.fail_on_regression }}
+      fail_on_target_miss: ${{ steps.performance-gate.outputs.fail_on_target_miss }}
+      is_main_baseline_run: ${{ steps.performance-gate.outputs.is_main_baseline_run }}
+      baseline_run_id: ${{ steps.performance-gate.outputs.baseline_run_id }}
+      nextjs_baseline_run_id: ${{ steps.performance-gate.outputs.nextjs_baseline_run_id }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Evaluate performance triggers and baselines
+        id: performance-gate
+        uses: ./.github/actions/performance-gate
+
+  nextjs-bundle:
+    name: Next.js Bundle
+    needs: [gate]
+    if: needs.gate.outputs.run_nextjs == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Run Next.js bundle benchmark
+        uses: ./.github/actions/nextjs-bundle-benchmark
+        with:
+          baseline_run_id: ${{ needs.gate.outputs.nextjs_baseline_run_id }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          is_main_baseline_run: ${{ needs.gate.outputs.is_main_baseline_run }}
+
+  python-benchmarks:
+    name: Python Micro-Benchmarks
+    needs: [gate]
+    if: needs.gate.outputs.run_python == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Run Python benchmark suite
+        uses: ./.github/actions/python-benchmark
+        with:
+          baseline_run_id: ${{ needs.gate.outputs.baseline_run_id }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_regression: ${{ needs.gate.outputs.fail_on_regression }}
+          is_main_baseline_run: ${{ needs.gate.outputs.is_main_baseline_run }}
+
+  db-query-plans:
+    name: DB Query Plans & Budgets
+    needs: [gate]
+    if: needs.gate.outputs.run_db == 'true'
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: outcometrik_perf
+          POSTGRES_USER: outcometrik
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U outcometrik -d outcometrik_perf"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      valkey-cache:
+        image: valkey/valkey:8-alpine
+        ports:
+          - 6380:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      POSTGRES_DB: outcometrik_perf
+      POSTGRES_USER: outcometrik
+      POSTGRES_PASSWORD: ${{ github.run_id }}
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      DJANGO_DEBUG: false
+      DJANGO_SECRET_KEY: ${{ github.run_id }}
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/1
+      DJANGO_CACHE_URL: redis://localhost:6380/0
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Run database query-plan suite
+        uses: ./.github/actions/db-query-benchmark
+        with:
+          baseline_run_id: ${{ needs.gate.outputs.baseline_run_id }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_regression: ${{ needs.gate.outputs.fail_on_regression }}
+          # The summary job compares target misses against the downloaded main
+          # baseline and fails only on newly introduced misses.
+          fail_on_target_miss: 'false'
+
+  k6-smoke:
+    name: k6 Smoke Load Test
+    needs: [gate]
+    if: needs.gate.outputs.run_k6 == 'true' && needs.gate.outputs.run_k6_smoke == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Run k6 smoke suite
+        uses: ./.github/actions/k6-smoke-benchmark
+        with:
+          # The summary job compares target misses against the downloaded main
+          # baseline and fails only on newly introduced misses.
+          fail_on_target_miss: 'false'
+
+  async-resilience:
+    name: Async Resilience & Recovery
+    needs: [gate]
+    if: >-
+      needs.gate.outputs.should_run == 'true' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' && inputs.run_async_resilience == true)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Run async resilience benchmark
+        uses: ./.github/actions/async-resilience-benchmark
+
+
+  summary:
+    name: Performance Summary & Artifacts
+    needs: [gate, nextjs-bundle, python-benchmarks, db-query-plans, k6-smoke, async-resilience]
+    if: always() && needs.gate.outputs.should_run == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Publish performance summary and artifacts
+        uses: ./.github/actions/performance-summary
+        with:
+          baseline_run_id: ${{ needs.gate.outputs.baseline_run_id }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_target_miss: ${{ needs.gate.outputs.fail_on_target_miss }}
+          python_status: ${{ needs.python-benchmarks.result }}
+          db_status: ${{ needs.db-query-plans.result }}
+          k6_status: ${{ needs.k6-smoke.result }}
+          nextjs_status: ${{ needs.nextjs-bundle.result }}
+          async_status: ${{ needs.async-resilience.result }}
+          is_main_baseline_run: ${{ needs.gate.outputs.is_main_baseline_run }}
+          should_comment: ${{ needs.gate.outputs.should_comment }}
+          can_promote: ${{ needs.gate.outputs.can_promote }}

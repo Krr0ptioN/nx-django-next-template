@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@import '../../../libs/ui/core/src/styles/tokens.css';
+@import '../../../libs/ui/core/src/styles/animations.css';
+
+@source '../../../libs/ui/core/src';
+@source '../../../libs/ui/modules/access/src';
+@source '../../../libs/ui/modules/academic/src';
+@source '../../../libs/ui/modules/reports/src';
+@source '../../../libs/ui/modules/system/src';

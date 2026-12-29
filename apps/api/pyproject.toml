@@ -1,0 +1,66 @@
+[project]
+name = "template-api"
+version = "0.1.0"
+description = "Nx + Django + DRF + Wireup starter API"
+requires-python = ">=3.13"
+dependencies = [
+  "example-module",
+  "celery[redis]>=5.5,<6",
+  "Django>=5.2,<6",
+  "djangorestframework>=3.16,<4",
+  "gunicorn>=23,<24",
+  "psycopg[binary]>=3.2,<4",
+  "wireup>=2.13,<3",
+]
+
+[project.optional-dependencies]
+observability = [
+  "opentelemetry-api>=1.28,<2",
+  "opentelemetry-sdk>=1.28,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.28,<2",
+  "opentelemetry-instrumentation-django>=0.49b0,<1",
+  "opentelemetry-instrumentation-psycopg>=0.49b0,<1",
+  "opentelemetry-instrumentation-celery>=0.49b0,<1",
+  "opentelemetry-instrumentation-logging>=0.49b0,<1",
+]
+
+[dependency-groups]
+dev = [
+  "outcometrik-perf",
+  "opentelemetry-api>=1.28,<2",
+  "opentelemetry-sdk>=1.28,<2",
+  "opentelemetry-instrumentation-django>=0.49b0,<1",
+  "opentelemetry-instrumentation-psycopg>=0.49b0,<1",
+  "opentelemetry-instrumentation-celery>=0.49b0,<1",
+  "opentelemetry-instrumentation-logging>=0.49b0,<1",
+  "pytest>=8.4,<10",
+  "pytest-benchmark>=5.1,<6",
+  "pytest-django>=4.11,<5",
+  "ruff>=0.12,<1",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+testpaths = [
+  "config",
+  "health",
+  "jobs",
+  "../../libs/modules/example/example",
+  "../../libs/generics/perf/outcometrik_perf",
+]
+markers = [
+  "benchmark: Python routine micro-benchmarks (run via pytest-benchmark)",
+]
+addopts = "--junitxml=reports/junit-api.xml -o junit_family=xunit2 -m 'not benchmark'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+ignore = ["RUF012"]
+
+[tool.uv.sources]
+example-module = { path = "../../libs/modules/example", editable = true }
+outcometrik-perf = { path = "../../libs/generics/perf", editable = true }

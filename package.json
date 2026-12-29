@@ -1,0 +1,41 @@
+{
+  "name": "outcometrik",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.16.1",
+  "scripts": {
+    "build": "nx run-many -t build",
+    "dev:web": "nx serve web",
+    "analyze:web": "nx run web:analyze",
+    "dev:api": "nx serve api",
+    "lint": "nx run-many -t lint",
+    "test": "nx run-many -t test",
+    "e2e": "nx run-many -t e2e",
+    "prepare:api": "nx run api:sync",
+    "seed:demo": "./tools/manage-api.sh seed_demo",
+    "format:check": "prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@nx/eslint": "24.1.0",
+    "@nx/next": "24.1.0",
+    "@nx/workspace": "24.1.0",
+    "@opennextjs/cloudflare": "1.20.19",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "4.1.12",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
+    "next": "16.5.0",
+    "nx": "24.1.0",
+    "prettier": "3.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "4.1.12",
+    "wrangler": "4.170.0"
+  }
+}

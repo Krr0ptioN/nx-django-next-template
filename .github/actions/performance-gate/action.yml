@@ -1,0 +1,180 @@
+name: Evaluate performance run
+description: Resolve performance trigger flags and the latest main baseline artifacts.
+
+outputs:
+  should_run:
+    description: Whether the performance suite should run for this event.
+    value: ${{ steps.evaluate.outputs.should_run }}
+  should_comment:
+    description: Whether to publish or update a same-repository performance PR comment.
+    value: ${{ steps.evaluate.outputs.should_comment }}
+  can_promote:
+    description: Whether this run may promote performance standards on a same-repository PR.
+    value: ${{ steps.evaluate.outputs.can_promote }}
+  run_k6_smoke:
+    description: Whether the k6 smoke benchmark should run.
+    value: ${{ steps.evaluate.outputs.run_k6_smoke }}
+  run_nextjs:
+    description: Whether the Next.js bundle benchmark should run.
+    value: ${{ steps.evaluate.outputs.run_nextjs }}
+  run_python:
+    description: Whether the Python benchmark should run.
+    value: ${{ steps.evaluate.outputs.run_python }}
+  run_db:
+    description: Whether the database benchmark should run.
+    value: ${{ steps.evaluate.outputs.run_db }}
+  run_k6:
+    description: Whether the k6 benchmark should run.
+    value: ${{ steps.evaluate.outputs.run_k6 }}
+  fail_on_regression:
+    description: Whether Python and DB regressions should fail the run.
+    value: ${{ steps.evaluate.outputs.fail_on_regression }}
+  fail_on_target_miss:
+    description: Whether DB target misses should fail the run.
+    value: ${{ steps.evaluate.outputs.fail_on_target_miss }}
+  is_main_baseline_run:
+    description: Whether this run should refresh main baseline artifacts.
+    value: ${{ steps.evaluate.outputs.is_main_baseline_run }}
+  baseline_run_id:
+    description: Workflow run containing the latest main Python and DB baseline.
+    value: ${{ steps.baselines.outputs.baseline_run_id }}
+  nextjs_baseline_run_id:
+    description: Workflow run containing the latest main Next.js bundle baseline.
+    value: ${{ steps.baselines.outputs.nextjs_baseline_run_id }}
+
+runs:
+  using: composite
+  steps:
+    - name: Evaluate event, PR paths, and workflow flags
+      id: evaluate
+      uses: actions/github-script@v8
+      with:
+        script: |
+          const eventName = context.eventName;
+          const inputs = context.payload.inputs || {};
+          const runK6Smoke = eventName === 'workflow_dispatch'
+            ? String(inputs.run_k6_smoke ?? 'true')
+            : 'true';
+          const failOnRegression = eventName === 'workflow_dispatch'
+            ? String(inputs.fail_on_regression ?? 'true')
+            : 'true';
+          const failOnTargetMiss = eventName === 'workflow_dispatch'
+            ? String(inputs.fail_on_target_miss ?? 'true')
+            : 'true';
+          const isMainBaselineRun =
+            eventName === 'schedule' ||
+            (eventName === 'push' && context.ref === 'refs/heads/main') ||
+            (eventName === 'workflow_dispatch' && context.ref === 'refs/heads/main');
+
+          core.setOutput('run_k6_smoke', runK6Smoke);
+          for (const output of ['run_nextjs', 'run_python', 'run_db', 'run_k6']) {
+            core.setOutput(output, 'false');
+          }
+          core.setOutput('fail_on_regression', failOnRegression);
+          core.setOutput('fail_on_target_miss', failOnTargetMiss);
+          core.setOutput('is_main_baseline_run', String(isMainBaselineRun));
+          core.setOutput('can_promote', 'false');
+
+          if (eventName !== 'pull_request') {
+            core.info(`Running performance suite for event '${eventName}'.`);
+            core.setOutput('should_run', 'true');
+            core.setOutput('run_nextjs', 'true');
+            core.setOutput('run_python', 'true');
+            core.setOutput('run_db', 'true');
+            core.setOutput('run_k6', 'true');
+            core.setOutput('should_comment', 'false');
+            return;
+          }
+
+          const pr = context.payload.pull_request;
+          const title = pr.title || '';
+          const labels = (pr.labels || []).map((label) => label.name);
+          const isPerfPr = /^perf(\([^)]+\))?:/.test(title) || labels.includes('performance');
+          const isSameRepo = pr.head && pr.head.repo &&
+            pr.head.repo.full_name === `${context.repo.owner}/${context.repo.repo}`;
+
+          const files = await github.paginate(github.rest.pulls.listFiles, {
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            pull_number: pr.number,
+            per_page: 100,
+          });
+          const changed = files.map((file) => file.filename);
+          const hasPath = (prefixes, exact = []) => changed.some((filename) =>
+            exact.includes(filename) || prefixes.some((prefix) => filename.startsWith(prefix))
+          );
+          const runNextjs = hasPath(
+            ['apps/web/', 'libs/ui/'],
+            ['package.json', 'pnpm-lock.yaml', 'nx.json'],
+          );
+          const runPython = hasPath([
+            'apps/api/',
+            'apps/observe-perf/',
+            'libs/modules/',
+            'libs/generics/perf/',
+            'performance/scripts/run-python-',
+            'performance/scripts/compare_python',
+          ]);
+          const runDb = hasPath([
+            'apps/api/',
+            'libs/modules/',
+            'libs/generics/perf/',
+            'performance/scripts/run-db-',
+            'performance/scripts/compare_db',
+          ], ['infra/compose.load.yaml']);
+          const runK6Suite = hasPath([
+            'apps/api/',
+            'apps/observe-perf/',
+            'libs/modules/',
+            'performance/scripts/run-k6-',
+            'performance/scripts/compare_k6',
+          ], ['infra/compose.load.yaml']);
+          const shouldRun = runNextjs || runPython || runDb || runK6Suite;
+          const shouldComment = isPerfPr && Boolean(isSameRepo);
+          const canPromote = Boolean(isSameRepo) && runDb && runK6Suite;
+          core.setOutput('run_nextjs', String(runNextjs));
+          core.setOutput('run_python', String(runPython));
+          core.setOutput('run_db', String(runDb));
+          core.setOutput('run_k6', String(runK6Suite));
+          core.info(`PR #${pr.number}: isPerfPr=${isPerfPr}, files=${changed.length}, runNextjs=${runNextjs}, runPython=${runPython}, runDb=${runDb}, runK6=${runK6Suite}, shouldRun=${shouldRun}, shouldComment=${shouldComment}`);
+          core.setOutput('should_run', String(shouldRun));
+          core.setOutput('should_comment', String(shouldComment));
+          core.setOutput('can_promote', String(canPromote));
+
+    - name: Locate latest main baseline artifacts
+      id: baselines
+      if: steps.evaluate.outputs.should_run == 'true'
+      uses: actions/github-script@v8
+      with:
+        script: |
+          core.setOutput('baseline_run_id', '');
+          core.setOutput('nextjs_baseline_run_id', '');
+          try {
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100,
+            });
+            const latestMainArtifact = (name) => artifacts
+              .filter((artifact) => artifact.name === name && !artifact.expired &&
+                artifact.workflow_run && artifact.workflow_run.head_branch === 'main')
+              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+
+            const mainBaseline = latestMainArtifact('perf-baseline-main');
+            if (mainBaseline) {
+              core.info(`Found main baseline artifact from run ${mainBaseline.workflow_run.id} (${mainBaseline.created_at}).`);
+              core.setOutput('baseline_run_id', String(mainBaseline.workflow_run.id));
+            } else {
+              core.info('No active perf-baseline-main artifact found; running without baseline.');
+            }
+
+            const nextjsBaseline = latestMainArtifact('perf-nextjs-baseline');
+            if (nextjsBaseline) {
+              core.info(`Found Next.js baseline from run ${nextjsBaseline.workflow_run.id} (${nextjsBaseline.created_at}).`);
+              core.setOutput('nextjs_baseline_run_id', String(nextjsBaseline.workflow_run.id));
+            } else {
+              core.info('No Next.js bundle baseline found; this run will establish one.');
+            }
+          } catch (error) {
+            core.warning(`Could not query baseline artifacts: ${error.message}`);
+          }

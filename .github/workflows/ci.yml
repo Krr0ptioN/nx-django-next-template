@@ -1,0 +1,191 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.gitignore'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'libs/**'
+      - '.github/actions/**'
+      - '.github/workflows/**'
+      - 'infra/**'
+      - 'render.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'nx.json'
+      - 'Dockerfile'
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    env:
+      NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      NX_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+      - name: Lint affected projects (or all projects for CI/tooling changes)
+        shell: bash
+        run: ./infra/scripts/run-nx-ci-target.sh lint 3
+  test:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: outcometrik
+          POSTGRES_USER: outcometrik
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U outcometrik -d outcometrik"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      valkey:
+        image: valkey/valkey:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      valkey-cache:
+        image: valkey/valkey:8-alpine
+        ports:
+          - 6380:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      POSTGRES_DB: outcometrik
+      POSTGRES_USER: outcometrik
+      POSTGRES_PASSWORD: ${{ github.run_id }}
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      DJANGO_DEBUG: true
+      DJANGO_SECRET_KEY: ${{ github.run_id }}
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/1
+      DJANGO_CACHE_URL: redis://localhost:6380/0
+      NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      NX_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+      - name: Lint newly added Django migrations
+        run: uv --directory apps/api run python ../../infra/scripts/lint_migrations.py --base "${{ github.event.pull_request.base.sha || github.event.before }}"
+      - name: Test affected projects (or all projects for CI/tooling changes)
+        shell: bash
+        run: ./infra/scripts/run-nx-ci-target.sh test 3
+      - name: Report Backend Tests
+        uses: ./.github/actions/report-tests
+        if: success() || failure()
+        with:
+          name: Backend Tests (Pytest)
+          path: 'apps/api/reports/junit-api.xml'
+      - name: Report Frontend Tests
+        uses: ./.github/actions/report-tests
+        if: success() || failure()
+        with:
+          name: Frontend Tests (Vitest)
+          path: '**/reports/junit.xml'
+          upload-artifact: 'true'
+          artifact-name: junit-test-reports
+          artifact-path: '**/reports/junit*.xml'
+  coverage:
+    runs-on: ubuntu-24.04
+    env:
+      NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      NX_HEAD: ${{ github.sha }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+      - name: Run affected frontend coverage suites
+        shell: bash
+        run: ./infra/scripts/run-nx-ci-coverage.sh
+      - uses: actions/upload-artifact@v6
+        if: hashFiles('apps/web/coverage/**', 'libs/ui/**/coverage/**') != ''
+        with:
+          name: vitest-coverage-reports
+          path: |
+            apps/web/coverage/
+            libs/ui/api/coverage/
+            libs/ui/core/coverage/
+            libs/ui/modules/academic/coverage/
+            libs/ui/modules/access/coverage/
+            libs/ui/modules/reports/coverage/
+            libs/ui/modules/system/coverage/
+          if-no-files-found: error
+          retention-days: 7
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      NX_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+      - name: Typecheck affected projects (or all projects for CI/tooling changes)
+        shell: bash
+        run: ./infra/scripts/run-nx-ci-target.sh typecheck 2
+      - name: Build affected projects (or all projects for CI/tooling changes)
+        shell: bash
+        run: ./infra/scripts/run-nx-ci-target.sh build 2
+  e2e:
+    needs: [lint, test, build]
+    runs-on: ubuntu-24.04
+    env:
+      NX_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      NX_HEAD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-workspace
+      - uses: ./.github/actions/setup-playwright
+
+      - name: Run affected E2E suites (or all projects for CI/tooling changes)
+        shell: bash
+        run: ./infra/scripts/run-nx-ci-target.sh e2e 1
+      - name: Report E2E Tests
+        uses: ./.github/actions/report-tests
+        if: success() || failure()
+        with:
+          name: E2E Tests (Playwright)
+          path: 'apps/web/reports/junit-e2e.xml'
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7
+          compression-level: 9
+      - name: Generate CI Summary
+        uses: ./.github/actions/generate-summary
+        if: ${{ !cancelled() }}
+        with:
+          status: ${{ job.status }}

@@ -1,0 +1,40 @@
+{
+  "name": "ui-core",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/ui/core/src",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "command": "eslint src",
+      "options": {
+        "cwd": "libs/ui/core"
+      }
+    },
+    "test": {
+      "command": "vitest run",
+      "options": {
+        "cwd": "libs/ui/core"
+      }
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p tsconfig.json",
+      "options": {
+        "cwd": "libs/ui/core"
+      }
+    },
+    "storybook": {
+      "command": "storybook dev -p 6006 --no-open",
+      "continuous": true,
+      "options": {
+        "cwd": "libs/ui/core"
+      }
+    },
+    "build-storybook": {
+      "command": "storybook build -o dist/storybook",
+      "options": {
+        "cwd": "libs/ui/core"
+      },
+      "outputs": ["{projectRoot}/dist/storybook"]
+    }
+  }
+}
