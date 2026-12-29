@@ -357,4 +357,8 @@ export {
   FilterSummary,
   type FilterSummaryProps,
 } from './components/filter-summary';
+export {
+  SavedNotice,
+  type SavedNoticeProps,
+} from './components/saved-notice';
 export * from './components/attainment';

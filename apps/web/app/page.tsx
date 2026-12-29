@@ -5,6 +5,17 @@ import { useEffect, useState } from 'react';
 import { request } from '@outcometrik/api';
 import { useItemsQuery } from '@outcometrik/example';
 import { useHealthQuery } from '@outcometrik/system';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  QueryState,
+  StatusDot,
+  ThemeToggle,
+} from '@outcometrik/ui';
 
 interface SessionUser {
   id: number;
@@ -52,81 +63,102 @@ export default function HomePage() {
       >
         <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
+            <Badge variant="outline">Starter Template</Badge>
             <h1 className="text-3xl font-semibold tracking-tight">
               Nx + Django + Next.js Monorepo
             </h1>
             <p className="text-muted-foreground text-sm">
               Minimal starter with Django REST Framework, Wireup DI, Next.js,
-              TanStack Query, session auth, and Playwright E2E.
+              TanStack Query, shadcn/ui, session auth, and Playwright E2E.
             </p>
           </div>
 
-          <nav aria-label="Authentication" className="flex items-center gap-3 text-sm">
+          <nav
+            aria-label="Authentication"
+            className="flex items-center gap-2 text-sm"
+          >
+            <ThemeToggle />
             {user ? (
               <>
-                <span>Signed in as {user.username}</span>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="border-border rounded-md border px-3 py-1.5"
-                >
+                <span className="text-muted-foreground">
+                  Signed in as {user.username}
+                </span>
+                <Button variant="outline" size="sm" onClick={handleSignOut}>
                   Sign out
-                </button>
+                </Button>
               </>
             ) : (
               <>
-                <Link
-                  href="/login"
-                  className="border-border rounded-md border px-3 py-1.5"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/register"
-                  className="bg-primary text-primary-foreground rounded-md px-3 py-1.5"
-                >
-                  Register
-                </Link>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/login">Sign in</Link>
+                </Button>
+                <Button size="sm" asChild>
+                  <Link href="/register">Register</Link>
+                </Button>
               </>
             )}
           </nav>
         </header>
 
-        <section className="border-border rounded-lg border p-4">
-          <h2 className="text-base font-medium">API health</h2>
-          <p className="text-muted-foreground mt-1 text-sm">{health.message}</p>
-        </section>
+        <Card>
+          <CardHeader>
+            <CardTitle>API health</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm">
+            <StatusDot
+              variant={
+                health.isError
+                  ? 'danger'
+                  : health.data?.status === 'ok'
+                    ? 'success'
+                    : 'neutral'
+              }
+              label={health.message}
+            />
+          </CardContent>
+        </Card>
 
-        <section className="border-border rounded-lg border p-4">
-          <h2 className="text-base font-medium">Example module items</h2>
-          {items.isPending && (
-            <p className="text-muted-foreground mt-2 text-sm">Loading items…</p>
-          )}
-          {items.isError && (
-            <p className="text-destructive mt-2 text-sm">
-              Could not load example items. Start the API with{' '}
-              <code className="font-mono">pnpm dev:api</code>.
-            </p>
-          )}
-          {items.isSuccess && items.data.items.length === 0 && (
-            <p className="text-muted-foreground mt-2 text-sm">No items yet.</p>
-          )}
-          {items.isSuccess && items.data.items.length > 0 && (
-            <ul className="mt-3 space-y-2 text-sm">
-              {items.data.items.map((item) => (
-                <li
-                  key={item.id}
-                  className="border-border flex items-center justify-between rounded-md border px-3 py-2"
-                >
-                  <span>{item.title}</span>
-                  <code className="text-muted-foreground font-mono text-xs">
-                    {item.id}
-                  </code>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        <Card>
+          <CardHeader>
+            <CardTitle>Example module items</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <QueryState
+              query={items}
+              isEmpty={(data) => data.items.length === 0}
+            >
+              <QueryState.Loading>
+                <p className="text-muted-foreground text-sm">Loading items…</p>
+              </QueryState.Loading>
+              <QueryState.Error>
+                <p className="text-destructive text-sm">
+                  Could not load example items. Start the API with{' '}
+                  <code className="font-mono">pnpm dev:api</code>.
+                </p>
+              </QueryState.Error>
+              <QueryState.Empty>
+                <p className="text-muted-foreground text-sm">No items yet.</p>
+              </QueryState.Empty>
+              <QueryState.Ready>
+                {(data) => (
+                  <ul className="space-y-2 text-sm">
+                    {data.items.map((item) => (
+                      <li
+                        key={item.id}
+                        className="border-border flex items-center justify-between rounded-md border px-3 py-2"
+                      >
+                        <span>{item.title}</span>
+                        <code className="text-muted-foreground font-mono text-xs">
+                          {item.id}
+                        </code>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </QueryState.Ready>
+            </QueryState>
+          </CardContent>
+        </Card>
       </main>
     </>
   );

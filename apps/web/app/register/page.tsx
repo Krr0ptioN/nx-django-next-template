@@ -4,6 +4,21 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { ApiError, request } from '@outcometrik/api';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  EmailField,
+  FieldGroup,
+  NewPasswordField,
+  UsernameField,
+} from '@outcometrik/ui';
 
 interface AuthSessionResponse {
   user: { id: number; username: string; email: string } | null;
@@ -41,89 +56,55 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-16">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Create an account
-        </h1>
-        <p className="text-muted-foreground text-sm">
-          Starter registration page. Replace styling when adding your new
-          component system.
-        </p>
-      </header>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl">Create an account</CardTitle>
+          <CardDescription>
+            Register a new account backed by Django session authentication.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <FieldGroup>
+              <UsernameField
+                id="username"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+              />
+              <EmailField
+                id="email"
+                required={false}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+              <NewPasswordField
+                id="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </FieldGroup>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-1.5">
-          <label htmlFor="username" className="block text-sm font-medium">
-            Username
-          </label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            autoComplete="username"
-            required
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
-          />
-        </div>
+            {error && (
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
 
-        <div className="space-y-1.5">
-          <label htmlFor="email" className="block text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="password" className="block text-sm font-medium">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="border-input bg-background w-full rounded-md border px-3 py-2 text-sm"
-          />
-        </div>
-
-        {error && (
-          <p role="alert" className="text-destructive text-sm">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="bg-primary text-primary-foreground w-full rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
-        >
-          {submitting ? 'Creating account…' : 'Create account'}
-        </button>
-      </form>
-
-      <footer className="text-muted-foreground flex items-center justify-between text-sm">
-        <Link href="/login" className="underline">
-          Already have an account? Sign in
-        </Link>
-        <Link href="/" className="underline">
-          Back home
-        </Link>
-      </footer>
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting ? 'Creating account…' : 'Create account'}
+            </Button>
+          </form>
+        </CardContent>
+        <CardFooter className="text-muted-foreground flex items-center justify-between text-sm">
+          <Link href="/login" className="underline underline-offset-4">
+            Already have an account? Sign in
+          </Link>
+          <Link href="/" className="underline underline-offset-4">
+            Back home
+          </Link>
+        </CardFooter>
+      </Card>
     </main>
   );
 }
