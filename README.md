@@ -6,7 +6,7 @@ A standalone modular monorepo template keeping the reusable libraries and conven
 
 - **Monorepo**: Nx + pnpm workspaces
 - **Backend**: Django 5.2, Django REST Framework, Wireup DI, Celery + Valkey, PostgreSQL, OpenTelemetry, Ruff, Pytest
-- **Frontend**: Next.js 16 (App Router), React 19, TypeScript (strict), TanStack Query, Tailwind CSS v4, Vitest, Playwright E2E
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript (strict), AdminCN Free (shadcn/ui + Base UI + Tailwind CSS v4), TanStack Query, Vitest, Playwright E2E
 
 ## Repository structure
 

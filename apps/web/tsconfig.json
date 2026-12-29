@@ -10,7 +10,7 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "paths": {
-      "@/*": ["apps/web/*"],
+      "@/*": ["apps/web/src/*"],
       "@app/ui": ["libs/ui/core/src/index.ts"],
       "@app/api": ["libs/ui/api/src/index.ts"],
       "@app/system": ["libs/ui/modules/system/src/index.ts"],
