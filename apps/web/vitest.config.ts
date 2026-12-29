@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@outcometrik/api': fileURLToPath(
+      '@app/api': fileURLToPath(
         new URL('../../libs/ui/api/src/index.ts', import.meta.url),
       ),
     },

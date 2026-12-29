@@ -2,7 +2,7 @@
 
 Reusable Django apps and shared Python libraries are kept here. Add each module as a local path dependency of `apps/api` when it is created.
 
-`access/` provides the `outcometrik-access` local Python package. The API declares
+`access/` provides the `app-access` local Python package. The API declares
 it as an editable uv path dependency, registers `access` in `INSTALLED_APPS`, and
 runs its tests and lint through the API Nx targets. The `api-access` Nx library
 is an implicit dependency of `api`, so library changes invalidate API caches. See

@@ -5,7 +5,7 @@ import * as React from 'react';
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 
-export const THEME_STORAGE_KEY = 'outcometrik-theme';
+export const THEME_STORAGE_KEY = 'app-theme';
 
 export const THEME_COLORS: Record<ResolvedTheme, string> = {
   light: '#f6f8fb',

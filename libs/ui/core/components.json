@@ -10,11 +10,11 @@
     "cssVariables": true
   },
   "aliases": {
-    "components": "@outcometrik/ui/components",
-    "ui": "@outcometrik/ui/components",
-    "utils": "@outcometrik/ui/lib/utils",
-    "lib": "@outcometrik/ui/lib",
-    "hooks": "@outcometrik/ui/hooks"
+    "components": "@app/ui/components",
+    "ui": "@app/ui/components",
+    "utils": "@app/ui/lib/utils",
+    "lib": "@app/ui/lib",
+    "hooks": "@app/ui/hooks"
   },
   "iconLibrary": "lucide"
 }

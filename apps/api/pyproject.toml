@@ -26,7 +26,7 @@ observability = [
 
 [dependency-groups]
 dev = [
-  "outcometrik-perf",
+  "app-perf",
   "opentelemetry-api>=1.28,<2",
   "opentelemetry-sdk>=1.28,<2",
   "opentelemetry-instrumentation-django>=0.49b0,<1",
@@ -48,7 +48,7 @@ testpaths = [
   "auth_api",
   "jobs",
   "../../libs/modules/example/example",
-  "../../libs/generics/perf/outcometrik_perf",
+  "../../libs/generics/perf/app_perf",
 ]
 markers = [
   "benchmark: Python routine micro-benchmarks (run via pytest-benchmark)",
@@ -64,4 +64,4 @@ ignore = ["RUF012"]
 
 [tool.uv.sources]
 example-module = { path = "../../libs/modules/example", editable = true }
-outcometrik-perf = { path = "../../libs/generics/perf", editable = true }
+app-perf = { path = "../../libs/generics/perf", editable = true }

@@ -153,7 +153,7 @@ The repository root `AGENTS.md` and `docs/CODE_STYLE.md` still apply.
 - **Dedicated branch per subtask**: branch directly from an up-to-date `main` branch (e.g.
   `feat/<issue-slug>`). Never branch from an unmerged feature branch.
 - **Isolated worktrees**: when executing subtasks in parallel or via a dedicated `git worktree`,
-  use an isolated PostgreSQL database (`POSTGRES_DB=outcometrik_<slug>`) and never modify
+  use an isolated PostgreSQL database (`POSTGRES_DB=app_<slug>`) and never modify
   sibling worktrees. Do not run `git checkout main` or `gh pr merge --delete-branch` inside
   a linked worktree; delete only the remote branch after squash-merge.
 - **Linear squash-merge**:

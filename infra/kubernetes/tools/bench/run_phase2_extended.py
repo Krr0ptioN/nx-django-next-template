@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 2 Extended Scalability, Resilience, Async Durability & Outcometrik DR Suite.
+"""Phase 2 Extended Scalability, Resilience, Async Durability & App DR Suite.
 
 Executes:
   - 1 -> 2 -> 4 API replica USL scalability curve (40 VUs, N=3 trials each)
@@ -8,7 +8,7 @@ Executes:
   - A1: Live async scoring job submission (POST /api/v1/calculation-runs/program/async/) +
         mid-flight Celery worker kill + durable outbox reconciliation
   - D1-D4: Encrypted AES-256-GCM restic backup-under-load, cold PG17 restore parity (RTO/RPO),
-           wrong-key rejection, and append-only 403 ransomware check on the LIVE outcometrik DB.
+           wrong-key rejection, and append-only 403 ransomware check on the LIVE app DB.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 KUBECONFIG = Path(os.environ["KUBECONFIG"])
 K8S_SERVER = os.environ["K8S_SERVER"]
 PROM_URL = os.environ["PROM_URL"]
-BASE_URL = os.environ["OUTCOMETRIK_BASE_URL"]
+BASE_URL = os.environ["APP_BASE_URL"]
 DEMO_PASSWORD = os.environ["DEMO_PASSWORD"]
 STAFF_USERNAME = os.environ["STAFF_USERNAME"]
 PVE2_HOST = os.environ["PVE2_HOST"]
@@ -73,7 +73,7 @@ def psql_json(sql: str) -> Any:
             "-o",
             "ConnectTimeout=15",
             PVE2_HOST,
-            f"pct exec {DATA_LXC_ID} -- /run/current-system/sw/bin/su - postgres -s /run/current-system/sw/bin/sh -c 'psql -d outcometrik -tA'",
+            f"pct exec {DATA_LXC_ID} -- /run/current-system/sw/bin/su - postgres -s /run/current-system/sw/bin/sh -c 'psql -d app -tA'",
         ],
         input=sql,
         text=True,
@@ -96,7 +96,7 @@ def prom_query_val(expr: str) -> float:
 def wait_rollout_replicas(expected: int, timeout_s: int = 150) -> float:
     t0 = time.time()
     while time.time() - t0 < timeout_s:
-        res = kctl("-n", "outcometrik", "get", "rollout", "outcometrik-api", "-o", "json", check=False)
+        res = kctl("-n", "app", "get", "rollout", "app-api", "-o", "json", check=False)
         if res.returncode == 0:
             st = json.loads(res.stdout).get("status", {})
             if st.get("readyReplicas") == expected and st.get("phase") == "Healthy":
@@ -106,14 +106,14 @@ def wait_rollout_replicas(expected: int, timeout_s: int = 150) -> float:
 
 
 def upload_k6_script() -> None:
-    content = (REPO_ROOT / "tools/outcometrik/bench/k6-outcometrik.js").read_text(encoding="utf-8")
+    content = (REPO_ROOT / "tools/app/bench/k6-app.js").read_text(encoding="utf-8")
     subprocess.run(
         [
             "ssh",
             "-o",
             "BatchMode=yes",
             PVE2_HOST,
-            f"pct exec {WORKER_LXC_ID} -- /run/current-system/sw/bin/bash -lc 'mkdir -p /tmp/outcometrik-bench && cat > /tmp/outcometrik-bench/k6-outcometrik.js'",
+            f"pct exec {WORKER_LXC_ID} -- /run/current-system/sw/bin/bash -lc 'mkdir -p /tmp/app-bench && cat > /tmp/app-bench/k6-app.js'",
         ],
         input=content,
         text=True,
@@ -123,8 +123,8 @@ def upload_k6_script() -> None:
 
 def run_k6(name: str, scenario: str, out_dir: Path, extra_env: dict[str, str], save_raw: bool = False) -> dict[str, Any]:
     t0 = time.time()
-    remote_sum = f"/tmp/outcometrik-bench/sum-{name}.json"
-    remote_raw = f"/tmp/outcometrik-bench/raw-{name}.json"
+    remote_sum = f"/tmp/app-bench/sum-{name}.json"
+    remote_raw = f"/tmp/app-bench/raw-{name}.json"
     env = {
         "BASE_URL": BASE_URL,
         "DEMO_PASSWORD": DEMO_PASSWORD,
@@ -138,7 +138,7 @@ def run_k6(name: str, scenario: str, out_dir: Path, extra_env: dict[str, str], s
     out_flags = f"--out experimental-prometheus-rw --summary-export={remote_sum}"
     if save_raw:
         out_flags += f" --out json={remote_raw}"
-    cmd = f"rm -f {remote_sum} {remote_raw}; {env_str} k6 run {out_flags} --tag run={name} /tmp/outcometrik-bench/k6-outcometrik.js"
+    cmd = f"rm -f {remote_sum} {remote_raw}; {env_str} k6 run {out_flags} --tag run={name} /tmp/app-bench/k6-app.js"
     print(f"==> Running k6 [{name}]...")
     proc = lxc_exec(WORKER_LXC_ID, cmd, check=False)
     t1 = time.time()
@@ -176,7 +176,7 @@ def run_k6(name: str, scenario: str, out_dir: Path, extra_env: dict[str, str], s
         "exit_code": proc.returncode,
         "summary": summary,
         "raw_http_req_duration_ms": samples,
-        "pg_conns": prom_query_val('pg_stat_database_numbackends{datname="outcometrik"}'),
+        "pg_conns": prom_query_val('pg_stat_database_numbackends{datname="app"}'),
     }
     (out_dir / f"{name}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
     return rec
@@ -188,7 +188,7 @@ def run_async_outbox_drill(out_dir: Path) -> dict[str, Any]:
     submit_py = """
 import http.cookiejar, json, ssl, time, urllib.request
 import os
-base_url = os.environ["OUTCOMETRIK_BASE_URL"].rstrip("/")
+base_url = os.environ["APP_BASE_URL"].rstrip("/")
 username = os.environ["STAFF_USERNAME"]
 password = os.environ["DEMO_PASSWORD"]
 ctx = ssl._create_unverified_context()
@@ -224,18 +224,18 @@ print(json.dumps({"program_id": pid, "jobs": jobs}))
     print(f"    Submitted {len(job_ids)} async program calculation jobs: {job_ids}")
 
     # Force-kill Celery worker mid-flight!
-    worker_pod = kctl("-n", "outcometrik", "get", "pods", "-l", "app.kubernetes.io/name=outcometrik-worker", "-o", "jsonpath={.items[0].metadata.name}").stdout.strip()
+    worker_pod = kctl("-n", "app", "get", "pods", "-l", "app.kubernetes.io/name=app-worker", "-o", "jsonpath={.items[0].metadata.name}").stdout.strip()
     t_kill = time.time()
     print(f"    Force-killing Celery worker pod {worker_pod} mid-flight...")
-    kctl("-n", "outcometrik", "delete", "pod", worker_pod, "--grace-period=0", "--force", check=False)
-    kctl("-n", "outcometrik", "rollout", "status", "deployment/outcometrik-worker", "--timeout=90s")
+    kctl("-n", "app", "delete", "pod", worker_pod, "--grace-period=0", "--force", check=False)
+    kctl("-n", "app", "rollout", "status", "deployment/app-worker", "--timeout=90s")
     worker_ttr = round(time.time() - t_kill, 2)
 
     # Poll all submitted jobs until terminal state
     poll_py = f"""
 import http.cookiejar, json, ssl, time, urllib.request
 import os
-base_url = os.environ["OUTCOMETRIK_BASE_URL"].rstrip("/")
+base_url = os.environ["APP_BASE_URL"].rstrip("/")
 username = os.environ["STAFF_USERNAME"]
 password = os.environ["DEMO_PASSWORD"]
 ctx = ssl._create_unverified_context()
@@ -284,24 +284,24 @@ print(json.dumps(results))
     return rec
 
 
-def run_outcometrik_dr_drills(out_dir: Path) -> dict[str, Any]:
-    print("\n=== WORKSTREAM D1-D4: Outcometrik Live Encrypted Backup-Under-Load & Cold Restore ===")
+def run_app_dr_drills(out_dir: Path) -> dict[str, Any]:
+    print("\n=== WORKSTREAM D1-D4: App Live Encrypted Backup-Under-Load & Cold Restore ===")
     # Live PG17 ground-truth row counts
     counts_sql = "SELECT json_build_object('auth_user', (SELECT count(*) FROM auth_user), 'academic_grade', (SELECT count(*) FROM academic_grade), 'academic_enrollment', (SELECT count(*) FROM academic_enrollment), 'jobs_job', (SELECT count(*) FROM jobs_job), 'jobs_outboxmessage', (SELECT count(*) FROM jobs_outboxmessage));"
     live_counts = psql_json(counts_sql)
 
-    # D1: Full + Incremental encrypted restic backup of live outcometrik DB over 10G vmbr1
+    # D1: Full + Incremental encrypted restic backup of live app DB over 10G vmbr1
     d1_script = """
     set -euo pipefail
     export RESTIC_REPOSITORY="$(cat /var/lib/app-backup/repo)"
     export RESTIC_PASSWORD_FILE="/var/lib/app-backup/password"
-    mkdir -p /tmp/outcometrik-dr
-    su - postgres -s /run/current-system/sw/bin/sh -c "pg_dump outcometrik" > /tmp/outcometrik-dr/outcometrik.sql
-    RAW_BYTES=$(wc -c < /tmp/outcometrik-dr/outcometrik.sql)
+    mkdir -p /tmp/app-dr
+    su - postgres -s /run/current-system/sw/bin/sh -c "pg_dump app" > /tmp/app-dr/app.sql
+    RAW_BYTES=$(wc -c < /tmp/app-dr/app.sql)
     T0=$(date +%s%3N)
-    FULL_JSON=$(restic backup --json --tag outcometrik-dr-drill /tmp/outcometrik-dr/outcometrik.sql | tail -n 1)
+    FULL_JSON=$(restic backup --json --tag app-dr-drill /tmp/app-dr/app.sql | tail -n 1)
     T1=$(date +%s%3N)
-    INCR_JSON=$(restic backup --json --tag outcometrik-dr-drill /tmp/outcometrik-dr/outcometrik.sql | tail -n 1)
+    INCR_JSON=$(restic backup --json --tag app-dr-drill /tmp/app-dr/app.sql | tail -n 1)
     T2=$(date +%s%3N)
     jq -n --argjson raw "$RAW_BYTES" --argjson fm "$((T1-T0))" --argjson im "$((T2-T1))" --argjson full "$FULL_JSON" --argjson incr "$INCR_JSON" '{
       raw_sql_bytes: $raw,
@@ -324,8 +324,8 @@ def run_outcometrik_dr_drills(out_dir: Path) -> dict[str, Any]:
         lxc_exec(
             DATA_LXC_ID,
             'export RESTIC_REPOSITORY="$(cat /var/lib/app-backup/repo)" RESTIC_PASSWORD_FILE="/var/lib/app-backup/password"; '
-            'su - postgres -s /run/current-system/sw/bin/sh -c "pg_dump outcometrik" > /tmp/outcometrik-dr/outcometrik.sql && '
-            'restic backup --tag outcometrik-dr-under-load /tmp/outcometrik-dr/outcometrik.sql >/dev/null',
+            'su - postgres -s /run/current-system/sw/bin/sh -c "pg_dump app" > /tmp/app-dr/app.sql && '
+            'restic backup --tag app-dr-under-load /tmp/app-dr/app.sql >/dev/null',
         )
         d2_meta["backup_wall_s"] = round(time.time() - t0, 2)
 
@@ -345,20 +345,20 @@ def run_outcometrik_dr_drills(out_dir: Path) -> dict[str, Any]:
     set -euo pipefail
     export RESTIC_REPOSITORY="$(cat /tmp/dr-creds/repo)"
     export RESTIC_PASSWORD_FILE="/tmp/dr-creds/password"
-    rm -rf /var/lib/dr-scratch/outcometrik-restore /var/lib/dr-scratch/pgdata
-    mkdir -p /var/lib/dr-scratch/outcometrik-restore /var/lib/dr-scratch/pgdata
-    chown -R nobody:nogroup /var/lib/dr-scratch/pgdata /var/lib/dr-scratch/outcometrik-restore
+    rm -rf /var/lib/dr-scratch/app-restore /var/lib/dr-scratch/pgdata
+    mkdir -p /var/lib/dr-scratch/app-restore /var/lib/dr-scratch/pgdata
+    chown -R nobody:nogroup /var/lib/dr-scratch/pgdata /var/lib/dr-scratch/app-restore
 
     T0=$(date +%s%3N)
-    restic restore {shlex.quote(d1['full_snapshot_id'])} --target /var/lib/dr-scratch/outcometrik-restore >/dev/null
-    RESTORE_SQL="/var/lib/dr-scratch/outcometrik-restore/tmp/outcometrik-dr/outcometrik.sql"
-    chmod -R a+rX /var/lib/dr-scratch/outcometrik-restore
+    restic restore {shlex.quote(d1['full_snapshot_id'])} --target /var/lib/dr-scratch/app-restore >/dev/null
+    RESTORE_SQL="/var/lib/dr-scratch/app-restore/tmp/app-dr/app.sql"
+    chmod -R a+rX /var/lib/dr-scratch/app-restore
     su -s /run/current-system/sw/bin/sh nobody -c "initdb -D /var/lib/dr-scratch/pgdata >/dev/null 2>&1"
     su -s /run/current-system/sw/bin/sh nobody -c "pg_ctl -D /var/lib/dr-scratch/pgdata -o '-p 5499 -k /tmp' -l /tmp/pg-dr.log start >/dev/null"
-    su -s /run/current-system/sw/bin/sh nobody -c "createdb -h /tmp -p 5499 outcometrik_restored && psql -h /tmp -p 5499 -d outcometrik_restored -q -f '$RESTORE_SQL' >/dev/null"
+    su -s /run/current-system/sw/bin/sh nobody -c "createdb -h /tmp -p 5499 app_restored && psql -h /tmp -p 5499 -d app_restored -q -f '$RESTORE_SQL' >/dev/null"
     T1=$(date +%s%3N)
 
-    RESTORED_COUNTS=$(su -s /run/current-system/sw/bin/sh nobody -c "psql -h /tmp -p 5499 -d outcometrik_restored -tA" <<'SQL'
+    RESTORED_COUNTS=$(su -s /run/current-system/sw/bin/sh nobody -c "psql -h /tmp -p 5499 -d app_restored -tA" <<'SQL'
 SELECT json_build_object('auth_user', (SELECT count(*) FROM auth_user), 'academic_grade', (SELECT count(*) FROM academic_grade), 'academic_enrollment', (SELECT count(*) FROM academic_enrollment), 'jobs_job', (SELECT count(*) FROM jobs_job), 'jobs_outboxmessage', (SELECT count(*) FROM jobs_outboxmessage));
 SQL
 )
@@ -375,7 +375,7 @@ SQL
       APPEND_ONLY_OK=true
     fi
 
-    rm -rf /tmp/dr-creds /var/lib/dr-scratch/outcometrik-restore /var/lib/dr-scratch/pgdata
+    rm -rf /tmp/dr-creds /var/lib/dr-scratch/app-restore /var/lib/dr-scratch/pgdata
     python3 - "$((T1-T0))" "$RESTORED_COUNTS" "$WRONG_KEY_OK" "$APPEND_ONLY_OK" <<'PY'
 import json, sys
 print(json.dumps({{
@@ -388,7 +388,7 @@ print(json.dumps({{
 PY
     """
     d3_d4 = json.loads(lxc_exec(WORKER_LXC_ID, d3_d4_script).stdout.strip())
-    lxc_exec(DATA_LXC_ID, "rm -rf /tmp/outcometrik-dr", check=False)
+    lxc_exec(DATA_LXC_ID, "rm -rf /tmp/app-dr", check=False)
 
     parity = live_counts == d3_d4["restored_counts"]
     dr_rec = {
@@ -418,7 +418,7 @@ PY
 
 
 def main() -> int:
-    out_dir = REPO_ROOT / "docs/reports/data/outcometrik/20261229-phase2"
+    out_dir = REPO_ROOT / "docs/reports/data/app/20261229-phase2"
     out_dir.mkdir(parents=True, exist_ok=True)
     upload_k6_script()
 
@@ -426,8 +426,8 @@ def main() -> int:
     print("\n=== WORKSTREAM 1: 1 -> 2 -> 4 Replica USL Scalability Curve (40 VUs, N=3 trials) ===")
     try:
         for reps in (1, 2, 4):
-            print(f"--> Scaling rollout/outcometrik-api to {reps} replicas...")
-            kctl("-n", "outcometrik", "patch", "rollout", "outcometrik-api", "--type=merge", "-p", f'{{"spec":{{"replicas":{reps}}}}}')
+            print(f"--> Scaling rollout/app-api to {reps} replicas...")
+            kctl("-n", "app", "patch", "rollout", "app-api", "--type=merge", "-p", f'{{"spec":{{"replicas":{reps}}}}}')
             wait_rollout_replicas(reps, timeout_s=150)
             time.sleep(8)
             for trial in (1, 2, 3):
@@ -440,7 +440,7 @@ def main() -> int:
                 )
                 time.sleep(8)
     finally:
-        kctl("-n", "outcometrik", "patch", "rollout", "outcometrik-api", "--type=merge", "-p", '{"spec":{"replicas":2}}')
+        kctl("-n", "app", "patch", "rollout", "app-api", "--type=merge", "-p", '{"spec":{"replicas":2}}')
         wait_rollout_replicas(2, timeout_s=150)
 
     # 2. R5: Live Compute Node Drain under active load
@@ -475,11 +475,11 @@ def main() -> int:
     r6_meta: dict[str, Any] = {}
     def r6_kill_broker() -> None:
         time.sleep(10)
-        pod = kctl("-n", "outcometrik", "get", "pods", "-l", "app.kubernetes.io/name=valkey-broker", "-o", "jsonpath={.items[0].metadata.name}").stdout.strip()
+        pod = kctl("-n", "app", "get", "pods", "-l", "app.kubernetes.io/name=valkey-broker", "-o", "jsonpath={.items[0].metadata.name}").stdout.strip()
         r6_meta["killed_pod"] = pod
         t0 = time.time()
-        kctl("-n", "outcometrik", "delete", "pod", pod, "--grace-period=0", "--force", check=False)
-        kctl("-n", "outcometrik", "rollout", "status", "deployment/valkey-broker", "--timeout=90s")
+        kctl("-n", "app", "delete", "pod", pod, "--grace-period=0", "--force", check=False)
+        kctl("-n", "app", "rollout", "status", "deployment/valkey-broker", "--timeout=90s")
         r6_meta["ttr_seconds"] = round(time.time() - t0, 2)
 
     th6 = threading.Thread(target=r6_kill_broker, daemon=True)
@@ -493,8 +493,8 @@ def main() -> int:
     # 4. A1: Async Scoring Job Submission + Mid-Flight Worker Kill
     run_async_outbox_drill(out_dir)
 
-    # 5. D1-D4: Outcometrik Live Encrypted Backup-Under-Load & Cold Restore
-    run_outcometrik_dr_drills(out_dir)
+    # 5. D1-D4: App Live Encrypted Backup-Under-Load & Cold Restore
+    run_app_dr_drills(out_dir)
 
     (out_dir / "manifest.json").write_text(
         json.dumps({"run_id": "20261229-phase2", "completed_utc": dt.datetime.now(dt.UTC).isoformat()}, indent=2),

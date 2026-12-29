@@ -1,12 +1,12 @@
 {
-  "name": "@outcometrik/example",
+  "name": "@app/example",
   "private": true,
   "version": "0.0.0",
   "exports": {
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@outcometrik/api": "workspace:*",
+    "@app/api": "workspace:*",
     "@tanstack/react-query": "^5.104.2"
   },
   "peerDependencies": {

@@ -76,7 +76,7 @@ class DeploymentPlan:
     deployment_id: str
     migration_target: str = "default"
     candidate_url: str = ""
-    lock_namespace: str = "outcometrik:production:migrations"
+    lock_namespace: str = "app:production:migrations"
     correlation_id: str = field(default_factory=lambda: uuid4().hex)
 
     def validate(self) -> None:

@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: nfs-10g-outcometrik-backups
+  name: nfs-10g-app-backups
   labels:
-    example.invalid/storage: nfs-outcometrik-backups
-    app.kubernetes.io/part-of: outcometrik
+    example.invalid/storage: nfs-app-backups
+    app.kubernetes.io/part-of: app
 spec:
   capacity:
     storage: 10Gi
@@ -21,17 +21,17 @@ spec:
     - retrans=2
   nfs:
     server: 192.0.2.10
-    path: /srv/nfs/datasets/outcometrik-backups
+    path: /srv/nfs/datasets/app-backups
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: outcometrik-db-backups
+  name: app-db-backups
   labels:
-    app.kubernetes.io/name: outcometrik-db-backups
+    app.kubernetes.io/name: app-db-backups
 spec:
   storageClassName: nfs-10g
-  volumeName: nfs-10g-outcometrik-backups
+  volumeName: nfs-10g-app-backups
   accessModes:
     - ReadWriteMany
   resources:

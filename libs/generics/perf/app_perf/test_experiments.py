@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 
-from outcometrik_perf.experiments import (
+from app_perf.experiments import (
     find_default_schema_path,
     load_experiment_file,
     load_experiment_schema,

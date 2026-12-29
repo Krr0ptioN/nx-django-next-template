@@ -1,20 +1,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: outcometrik-registry
+  name: app-registry
   labels:
-    app.kubernetes.io/name: outcometrik-registry
+    app.kubernetes.io/name: app-registry
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: outcometrik-registry
+      app.kubernetes.io/name: app-registry
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: outcometrik-registry
+        app.kubernetes.io/name: app-registry
     spec:
       automountServiceAccountToken: false
       priorityClassName: tier-1-apps
@@ -48,13 +48,13 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: outcometrik-registry
+  name: app-registry
   labels:
-    app.kubernetes.io/name: outcometrik-registry
+    app.kubernetes.io/name: app-registry
 spec:
   type: NodePort
   selector:
-    app.kubernetes.io/name: outcometrik-registry
+    app.kubernetes.io/name: app-registry
   ports:
     - name: http
       port: 5000

@@ -63,8 +63,8 @@ idempotency keys, and set bounded retries. The global defaults are five retries
 with a 30-second initial delay; they do not turn arbitrary exceptions into
 retries.
 
-Tasks and results are JSON-only. Broker keys use the `outcometrik:broker:`
-prefix and result keys use `outcometrik:result:`. Results expire after 24 hours.
+Tasks and results are JSON-only. Broker keys use the `app:broker:`
+prefix and result keys use `app:result:`. Results expire after 24 hours.
 Do not use `FLUSHDB` or `FLUSHALL` against the broker database.
 
 ## Inspection and queue depth
@@ -82,8 +82,8 @@ broker prefix is applied to queue keys, so inspect the declared queue names
 with the prefix configured in `CELERY_BROKER_KEY_PREFIX`:
 
 ```sh
-valkey-cli -h valkey --scan --pattern 'outcometrik:broker:*'
-valkey-cli -h valkey llen 'outcometrik:broker:default'
+valkey-cli -h valkey --scan --pattern 'app:broker:*'
+valkey-cli -h valkey llen 'app:broker:default'
 ```
 
 Queue keys only exist while a queue has messages. A missing key means depth

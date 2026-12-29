@@ -2,7 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { ThemeProvider, TooltipProvider } from '@outcometrik/ui';
+import { ThemeProvider, TooltipProvider } from '@app/ui';
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(

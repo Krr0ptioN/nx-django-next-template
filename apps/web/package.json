@@ -1,12 +1,12 @@
 {
-  "name": "@outcometrik/web",
+  "name": "@app/web",
   "private": true,
   "version": "0.0.0",
   "dependencies": {
-    "@outcometrik/api": "workspace:*",
-    "@outcometrik/example": "workspace:*",
-    "@outcometrik/system": "workspace:*",
-    "@outcometrik/ui": "workspace:*",
+    "@app/api": "workspace:*",
+    "@app/example": "workspace:*",
+    "@app/system": "workspace:*",
+    "@app/ui": "workspace:*",
     "@tailwindcss/postcss": "^4.3.3",
     "@tanstack/react-query": "^5.104.2",
     "class-variance-authority": "^0.7.1",

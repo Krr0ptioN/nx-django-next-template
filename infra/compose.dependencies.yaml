@@ -1,10 +1,10 @@
-name: ${COMPOSE_PROJECT_NAME:-outcometrik}
+name: ${COMPOSE_PROJECT_NAME:-app}
 services:
   db:
     image: postgres:16-alpine
     environment:
-      - POSTGRES_DB=${POSTGRES_DB:-outcometrik}
-      - POSTGRES_USER=${POSTGRES_USER:-outcometrik}
+      - POSTGRES_DB=${POSTGRES_DB:-app}
+      - POSTGRES_USER=${POSTGRES_USER:-app}
       - POSTGRES_PASSWORD
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -14,7 +14,7 @@ services:
       test:
         [
           'CMD-SHELL',
-          'pg_isready -U $${POSTGRES_USER:-outcometrik} -d $${POSTGRES_DB:-outcometrik}',
+          'pg_isready -U $${POSTGRES_USER:-app} -d $${POSTGRES_DB:-app}',
         ]
       interval: 5s
       timeout: 3s

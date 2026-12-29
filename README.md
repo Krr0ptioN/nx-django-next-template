@@ -24,8 +24,8 @@ libs/
   modules/
     example/              # Starter Django + DRF + Wireup domain module boilerplate
   ui/
-    core/                 # Shared UI primitives & design tokens (@outcometrik/ui) — ready to replace
-    api/                  # Shared transport client and normalized errors (@outcometrik/api)
+    core/                 # Shared UI primitives & design tokens (@app/ui) — ready to replace
+    api/                  # Shared transport client and normalized errors (@app/api)
     modules/
       system/             # System module (health query)
       example/            # Starter frontend feature module boilerplate
@@ -66,6 +66,6 @@ pnpm dev:web
 ## Notes
 
 - The starter pages (`/`, `/login`, `/register`) intentionally use lightweight semantic HTML + utility classes so you can drop in your new component system cleanly.
-- Search and replace `@outcometrik/` if you want a custom npm scope (`package.json`, `tsconfig.base.json`, `apps/web/`, `libs/ui/`).
+- Search and replace `@app/` (and `app_perf` / `APP`) with your project's name when creating a new repo from this template.
 - Replace `libs/modules/example` and `libs/ui/modules/example` with your domain modules following [docs/CODE_STYLE.md](docs/CODE_STYLE.md).
 - Copy `.env.example` to `.env` and update secrets before deploying.

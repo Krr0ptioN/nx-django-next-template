@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate 6 bespoke, publication-grade vector SVG charts (Ocean Dusk serif style)
-and an insight-driven Markdown report for the Outcometrik benchmark & observability suite.
+and an insight-driven Markdown report for the App benchmark & observability suite.
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ import numpy as np
 from scipy import stats
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-FIG_DIR = REPO_ROOT / "docs/reports/figures/outcometrik"
-REPORT_MD = REPO_ROOT / "docs/reports/outcometrik-benchmark-observability-report-2026-12-29.md"
+FIG_DIR = REPO_ROOT / "docs/reports/figures/app"
+REPORT_MD = REPO_ROOT / "docs/reports/app-benchmark-observability-report-2026-12-29.md"
 
 # Publication Styling (Ocean Dusk colorblind-safe palette + Libertinus/DejaVu Serif + crisp vector SVGs)
 plt.rcParams.update(
@@ -474,7 +474,7 @@ def gen_fig6_capability_scorecard(
     ax.invert_yaxis()
     ax.set_xlim(0, 122)
     ax.set_xlabel("Score / Compliance (%)")
-    ax.set_title("Figure 6: Outcometrik Executive Capability & Readiness Scorecard", color=C_DEEP, pad=10)
+    ax.set_title("Figure 6: App Executive Capability & Readiness Scorecard", color=C_DEEP, pad=10)
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig6_capability_scorecard.svg")
     plt.close(fig)
@@ -522,10 +522,10 @@ def main() -> int:
     gen_fig6_capability_scorecard(ladder_rows, slo_rows, scale_stats, chaos_rows, pg_stats)
 
     md = [
-        "# Outcometrik Capacity, Functionality, Scalability & Resilience Report",
+        "# App Capacity, Functionality, Scalability & Resilience Report",
         "",
         f"**Run ID:** `{manifest['run_id']}`  ",
-        f"**Target Stack:** `{manifest['base_url']}` (Caddy HTTPS → Next.js Web → Argo Rollouts `outcometrik-api` → PG17 + Split Valkey)  ",
+        f"**Target Stack:** `{manifest['base_url']}` (Caddy HTTPS → Next.js Web → Argo Rollouts `app-api` → PG17 + Split Valkey)  ",
         "**Load Driver:** Ephemeral benchmark worker — zero SUT contention, destroyed post-run  ",
         "**Live Grafana Dashboards:**",
         "- General Operations & Active Load: configured Grafana dashboard",
@@ -535,7 +535,7 @@ def main() -> int:
         "",
         "## 1. Executive Capability Verdict",
         "",
-        f"![Executive Capability Scorecard](./figures/outcometrik/fig6_capability_scorecard.svg)",
+        f"![Executive Capability Scorecard](./figures/app/fig6_capability_scorecard.svg)",
         "",
         f"- **Measured Peak Capacity:** **{stress_stats['peak_rps']} RPS** at **{stress_stats['knee_vus']} concurrent VUs** across authenticated multi-workflow academic traffic (full TLS + Next.js SSR/proxy + Django/DRF + PostgreSQL 17 + Valkey).",
         f"- **Horizontal Scaling (`1` → `2` Replicas across multiple nodes):** Throughput changed by **{scale_stats['rps_gain_pct']:+.1f}%** (`{scale_stats['rps_1rep_mean']} ± {scale_stats['rps_1rep_sd']}` → `{scale_stats['rps_2rep_mean']} ± {scale_stats['rps_2rep_sd']} RPS`), with p95 latency **{scale_stats['p95_red_pct']:+.1f}%** faster (`{scale_stats['p95_1rep_ms']} ms` → `{scale_stats['p95_2rep_ms']} ms`, Welch *p* = `{scale_stats['welch_p']:.2e}`, Mann-Whitney *p* = `{scale_stats['mwu_p']:.2e}`, Cliff's δ = `{scale_stats['cliffs_delta']}`).",
@@ -554,7 +554,7 @@ def main() -> int:
         )
     md += [
         "",
-        "![Capacity Envelope & Knee-of-Curve](./figures/outcometrik/fig1_capacity_knee.svg)",
+        "![Capacity Envelope & Knee-of-Curve](./figures/app/fig1_capacity_knee.svg)",
         "",
         "---",
         "",
@@ -569,7 +569,7 @@ def main() -> int:
         )
     md += [
         "",
-        "![Workflow SLO Headroom](./figures/outcometrik/fig2_workflow_slo_headroom.svg)",
+        "![Workflow SLO Headroom](./figures/app/fig2_workflow_slo_headroom.svg)",
         "",
         "---",
         "",
@@ -586,7 +586,7 @@ def main() -> int:
         f"- **Mann-Whitney *U* test:** `p = {scale_stats['mwu_p']:.3e}`",
         f"- **Cliff's δ effect size:** `δ = {scale_stats['cliffs_delta']}`",
         "",
-        "![Scalability A/B Stats](./figures/outcometrik/fig3_scalability_ab_stats.svg)",
+        "![Scalability A/B Stats](./figures/app/fig3_scalability_ab_stats.svg)",
         "",
         "---",
         "",
@@ -608,7 +608,7 @@ def main() -> int:
         )
     md += [
         "",
-        "![Resilience Chaos Timeline](./figures/outcometrik/fig4_resilience_fault_timeline.svg)",
+        "![Resilience Chaos Timeline](./figures/app/fig4_resilience_fault_timeline.svg)",
         "",
         "---",
         "",
@@ -620,16 +620,16 @@ def main() -> int:
         f"- **Database Footprint:** `{pg_stats['db_size_mb']} MiB`",
         f"- **Durable Outbox (`jobs_outboxmessage`):** total=`{pg_stats['outbox'].get('total', 0)}`, pending=`{pg_stats['outbox'].get('pending', 0)}`, dead=`{pg_stats['outbox'].get('dead', 0)}`",
         "",
-        "![Infrastructure & PG17 Telemetry](./figures/outcometrik/fig5_system_telemetry_pg17.svg)",
+        "![Infrastructure & PG17 Telemetry](./figures/app/fig5_system_telemetry_pg17.svg)",
         "",
         "---",
         "",
         "## 7. Artifacts, Live Observability & Teardown",
         "",
-        f"- **Raw Telemetry Archive:** `docs/reports/data/outcometrik/{manifest['run_id']}/`",
+        f"- **Raw Telemetry Archive:** `docs/reports/data/app/{manifest['run_id']}/`",
         "- **Live General Operations Dashboard:** configured Grafana dashboard",
         "- **Live Benchmark Dashboard:** configured Grafana dashboard",
-        "- **Complete Temporary Deployment Teardown:** `just outcometrik-destroy --yes`",
+        "- **Complete Temporary Deployment Teardown:** `just app-destroy --yes`",
     ]
     REPORT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
     print(f"Generated Markdown report & 6 vector SVGs:\n  - {REPORT_MD}\n  - {FIG_DIR}/fig1..fig6.svg")

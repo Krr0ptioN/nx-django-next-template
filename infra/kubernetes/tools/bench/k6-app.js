@@ -12,8 +12,8 @@ const tPubListStudent = new Trend('sdk_publication_list_student_ms', true);
 const tEvidenceStudent = new Trend('sdk_evidence_student_drilldown_ms', true);
 const tAnalyticsProgram = new Trend('sdk_analytics_cohort_program_ms', true);
 const tAnalyticsTrends = new Trend('sdk_analytics_trends_ms', true);
-const errRate = new Rate('outcometrik_error_rate');
-const workflowIters = new Counter('outcometrik_workflow_iterations');
+const errRate = new Rate('app_error_rate');
+const workflowIters = new Counter('app_workflow_iterations');
 
 const BASE_URL = (__ENV.BASE_URL || '').replace(/\/+$/, '');
 const PASSWORD = __ENV.DEMO_PASSWORD;

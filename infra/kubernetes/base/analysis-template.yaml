@@ -1,9 +1,9 @@
 apiVersion: argoproj.io/v1alpha1
 kind: AnalysisTemplate
 metadata:
-  name: outcometrik-api-pre-promotion
+  name: app-api-pre-promotion
   labels:
-    app.kubernetes.io/name: outcometrik-api
+    app.kubernetes.io/name: app-api
 spec:
   args:
     - name: deployment-id
@@ -16,7 +16,7 @@ spec:
         job:
           metadata:
             labels:
-              app.kubernetes.io/name: outcometrik-api-migration
+              app.kubernetes.io/name: app-api-migration
               app.kubernetes.io/component: migration
           spec:
             backoffLimit: 0
@@ -25,10 +25,10 @@ spec:
             template:
               metadata:
                 labels:
-                  app.kubernetes.io/name: outcometrik-api-migration
+                  app.kubernetes.io/name: app-api-migration
                   app.kubernetes.io/component: migration
               spec:
-                serviceAccountName: outcometrik-api
+                serviceAccountName: app-api
                 automountServiceAccountToken: false
                 restartPolicy: Never
                 securityContext:
@@ -37,7 +37,7 @@ spec:
                     type: RuntimeDefault
                 containers:
                   - name: migration
-                    image: ghcr.io/krr0ption/outcometrik-api:release
+                    image: ghcr.io/krr0ption/app-api:release
                     imagePullPolicy: IfNotPresent
                     command: ["sh", "-c"]
                     args:
@@ -55,7 +55,7 @@ spec:
                         value: /var/backups
                     envFrom:
                       - secretRef:
-                          name: outcometrik-runtime
+                          name: app-runtime
                     resources:
                       requests:
                         cpu: 250m
@@ -76,6 +76,6 @@ spec:
                 volumes:
                   - name: backup-store
                     persistentVolumeClaim:
-                      claimName: outcometrik-db-backups
+                      claimName: app-db-backups
                   - name: tmp
                     emptyDir: {}

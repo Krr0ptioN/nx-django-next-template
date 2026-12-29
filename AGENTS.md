@@ -9,7 +9,7 @@ When a live Hunk session is available, activate the `hunk-review` skill and use 
 Read and follow [the code style guide](docs/CODE_STYLE.md) before changing application or library code. It is the canonical source for frontend module conventions; update it when an agreed convention changes.
 
 - Put frontend domain modules in `libs/ui/modules/<module>/`, with related features inside `src/features/<feature>/`.
-- Each module is a workspace package named `@outcometrik/<module>` and an Nx library named `ui-<module>`.
+- Each module is a workspace package named `@app/<module>` and an Nx library named `ui-<module>`.
 - Import another module through its explicit public exports in `src/index.ts`. Do not deep-import its features or source files.
 - Keep feature-specific components, hooks, endpoint clients, types, state, and tests within the owning feature. Do not put domain features in `apps/web/lib` or shared UI packages.
 - Keep routes, application bootstrap, and root providers in `apps/web`. Compose workflows spanning modules there.
@@ -29,7 +29,7 @@ The `react-compound-architecture` skill is installed at `.agents/skills/react-co
 - **When to use it**: ALWAYS load and follow this skill when creating or refactoring any **complex or organism-level React component** (dashboards, analytics views, approval queues, editable matrices, multi-dialog managers, or any component orchestrating TanStack Query async states).
 - **How to use it**:
   1. Decompose organisms into a thin composition orchestrator + isolated, single-responsibility subcomponents (`React.memo` for pure leaves, local state co-located in owning panels, pure helpers in `.ts` files).
-  2. Handle async query states using `QueryState` / `createQueryState` from `@outcometrik/ui` (Adapter + Compound Components + Factory Method) instead of repeating `isPending` / `isError` / `empty` JSX conditionals or building prop-heavy wrapper components.
+  2. Handle async query states using `QueryState` / `createQueryState` from `@app/ui` (Adapter + Compound Components + Factory Method) instead of repeating `isPending` / `isError` / `empty` JSX conditionals or building prop-heavy wrapper components.
   3. Follow the conditional rendering rules in `docs/CODE_STYLE.md` (`{cond && <Comp />}` for single-branch boolean/truthy guards; explicit `items.length > 0 && ...` for numeric counts; ternaries only for genuine two-branch renders).
 
 ## Git and pull request workflow (strict subtask rules)

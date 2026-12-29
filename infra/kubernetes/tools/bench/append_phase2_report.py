@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate Phase 2 bespoke Ocean Dusk SVG figures (fig7-fig9) and append Sections 8-10
-to docs/reports/outcometrik-benchmark-observability-report-2026-12-29.md.
+to docs/reports/app-benchmark-observability-report-2026-12-29.md.
 """
 
 from __future__ import annotations
@@ -15,10 +15,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-P1_DIR = REPO_ROOT / "docs/reports/data/outcometrik/20261229-verified"
-P2_DIR = REPO_ROOT / "docs/reports/data/outcometrik/20261229-phase2"
-FIG_DIR = REPO_ROOT / "docs/reports/figures/outcometrik"
-REPORT_MD = REPO_ROOT / "docs/reports/outcometrik-benchmark-observability-report-2026-12-29.md"
+P1_DIR = REPO_ROOT / "docs/reports/data/app/20261229-verified"
+P2_DIR = REPO_ROOT / "docs/reports/data/app/20261229-phase2"
+FIG_DIR = REPO_ROOT / "docs/reports/figures/app"
+REPORT_MD = REPO_ROOT / "docs/reports/app-benchmark-observability-report-2026-12-29.md"
 
 plt.rcParams.update(
     {
@@ -206,7 +206,7 @@ def gen_fig9_dr_and_async() -> tuple[dict[str, Any], dict[str, Any]]:
     clean_rps = round(float(metric(clean_load, "http_reqs").get("rate", 0.0)), 1)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.6, 3.8))
-    fig.suptitle("Figure 9: Outcometrik Live Encrypted DR (D1–D4) & Async Outbox Durability (A1)", y=0.99, fontsize=10.0, fontweight="bold", color=C_DEEP)
+    fig.suptitle("Figure 9: App Live Encrypted DR (D1–D4) & Async Outbox Durability (A1)", y=0.99, fontsize=10.0, fontweight="bold", color=C_DEEP)
 
     # Left: Clean Load vs Backup-Under-Load (D2)
     cats = ["Clean 20-VU\nBaseline", "D2: Concurrent\nAES-256 Backup"]
@@ -255,7 +255,7 @@ def gen_fig9_dr_and_async() -> tuple[dict[str, Any], dict[str, Any]]:
     )
 
     fig.tight_layout()
-    fig.savefig(FIG_DIR / "fig9_outcometrik_dr_async.svg")
+    fig.savefig(FIG_DIR / "fig9_app_dr_async.svg")
     plt.close(fig)
     return a1, dr
 
@@ -285,7 +285,7 @@ def main() -> int:
         )
     section_md += [
         "",
-        "![Multi-Point USL Scalability Curve](./figures/outcometrik/fig7_usl_1_2_4_scaling.svg)",
+        "![Multi-Point USL Scalability Curve](./figures/app/fig7_usl_1_2_4_scaling.svg)",
         "",
         "---",
         "",
@@ -302,21 +302,21 @@ def main() -> int:
         )
     section_md += [
         "",
-        "![Complete 6-Drill Resilience Matrix](./figures/outcometrik/fig8_extended_chaos_node_drain.svg)",
+        "![Complete 6-Drill Resilience Matrix](./figures/app/fig8_extended_chaos_node_drain.svg)",
         "",
         "---",
         "",
-        "## 10. Phase 2 — Live Async Outbox Durability (`A1`) & Outcometrik Encrypted DR (`D1–D4`)",
+        "## 10. Phase 2 — Live Async Outbox Durability (`A1`) & App Encrypted DR (`D1–D4`)",
         "",
         "| Verification Gate | Measured Result | Verdict |",
         "| :--- | :--- | :---: |",
         f"| **A1 — Async Scoring + Mid-Flight Worker Kill** | `{a1['succeeded_count']}/{len(set(a1['jobs_results'].keys()))}` unique idempotent job succeeded (`{a1['jobs_submitted']}` concurrent submissions deduplicated) after force-killing `{a1['killed_worker_pod']}` (worker TTR `{a1['worker_ttr_s']}s`); PG17 `jobs_outboxmessage` dead=`{a1['outbox_pg17']['dead']}` | **{'PASS' if a1['succeeded_count'] == len(set(a1['jobs_results'].keys())) and a1['outbox_pg17']['dead'] == 0 else 'CHECK'}** |",
-        f"| **D1 — Live Outcometrik AES-256 Backup & Dedup** | `{d1['raw_sql_bytes']/1024/1024:.2f} MiB` SQL → `{d1['full_data_added_bytes']/1024/1024:.2f} MiB` stored (**{comp_ratio}× compression**) in `{d1['full_duration_ms']}ms`; incremental added `{d1['incr_data_added_bytes']} B` | **PASS** |",
+        f"| **D1 — Live App AES-256 Backup & Dedup** | `{d1['raw_sql_bytes']/1024/1024:.2f} MiB` SQL → `{d1['full_data_added_bytes']/1024/1024:.2f} MiB` stored (**{comp_ratio}× compression**) in `{d1['full_duration_ms']}ms`; incremental added `{d1['incr_data_added_bytes']} B` | **PASS** |",
         f"| **D2 — Encrypted Backup-Under-Load (20 VUs)** | **{dr['d2_under_load']['rps']} RPS**, p50 `{dr['d2_under_load']['p50_ms']}ms`, p95 `{dr['d2_under_load']['p95_ms']}ms`, error rate `{dr['d2_under_load']['err_pct']}%` (backup wall `{dr['d2_under_load']['backup_wall_s']}s`) | **PASS** |",
         f"| **D3 — Cold Encrypted PG17 Restore (RTO / RPO)** | Restored into an isolated PG17 instance in **RTO = `{dr['d3_restore']['rto_s']} s`** (**RPO = `0 s`**), 100% row parity (`{dr['d3_restore']['restored_counts']}`) | **{'PASS' if dr['d3_restore']['row_parity_100pct'] else 'FAIL'}** |",
         f"| **D4 — Crypto & Ransomware Protection** | Wrong decryption key rejected: `{dr['d4_crypto']['wrong_key_rejected']}`; append-only `restic forget` `HTTP 403 Forbidden`: `{dr['d4_crypto']['append_only_delete_rejected']}` | **{'PASS' if dr['d4_crypto']['wrong_key_rejected'] and dr['d4_crypto']['append_only_delete_rejected'] else 'FAIL'}** |",
         "",
-        "![Outcometrik Live DR & Async Durability](./figures/outcometrik/fig9_outcometrik_dr_async.svg)",
+        "![App Live DR & Async Durability](./figures/app/fig9_app_dr_async.svg)",
     ]
 
     existing = REPORT_MD.read_text(encoding="utf-8")

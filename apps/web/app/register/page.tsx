@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { ApiError, request } from '@outcometrik/api';
+import { ApiError, request } from '@app/api';
 import {
   Alert,
   AlertDescription,
@@ -18,7 +18,7 @@ import {
   FieldGroup,
   NewPasswordField,
   UsernameField,
-} from '@outcometrik/ui';
+} from '@app/ui';
 
 interface AuthSessionResponse {
   user: { id: number; username: string; email: string } | null;

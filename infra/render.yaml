@@ -1,11 +1,11 @@
 services:
   - type: web
-    name: outcometrik-api
+    name: app-api
     runtime: image
     plan: free
     region: frankfurt
     image:
-      url: ghcr.io/krr0ption/outcometrik-api:latest
+      url: ghcr.io/krr0ption/app-api:latest
     healthCheckPath: /api/health/status
     envVars:
       - key: DJANGO_DEBUG
@@ -15,4 +15,4 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: DJANGO_CSRF_TRUSTED_ORIGINS
-        value: "https://outcometrik.mardin.cc"
+        value: "https://app.mardin.cc"

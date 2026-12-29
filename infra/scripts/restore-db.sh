@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Outcometrik synthetic/demo PostgreSQL restore & integrity verification script (OPS-02).
+# App synthetic/demo PostgreSQL restore & integrity verification script (OPS-02).
 # Refuses to clobber a database without explicit --target-db and --confirm-overwrite,
 # verifies SHA-256 checksum before restoring, and validates schema/trigger/app integrity.
 
@@ -17,7 +17,7 @@ SKIP_DJANGO_CHECK="false"
 HEALTH_URL=""
 DB_HOST="${POSTGRES_HOST:-localhost}"
 DB_PORT="${POSTGRES_PORT:-5432}"
-DB_USER="${POSTGRES_USER:-outcometrik}"
+DB_USER="${POSTGRES_USER:-app}"
 
 usage() {
   cat <<'EOF'
@@ -38,7 +38,7 @@ Options:
   --health-url URL     Optional HTTP health endpoint to probe after restore (e.g. http://127.0.0.1:8000/api/health/status)
   --host HOST          PostgreSQL host or socket dir (default: $POSTGRES_HOST or localhost)
   --port PORT          PostgreSQL port (default: $POSTGRES_PORT or 5432)
-  --user USER          PostgreSQL user (default: $POSTGRES_USER or outcometrik)
+  --user USER          PostgreSQL user (default: $POSTGRES_USER or app)
   -h, --help           Show this help message and exit
 
 Authentication:

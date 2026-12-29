@@ -11,11 +11,11 @@
     "esModuleInterop": true,
     "paths": {
       "@/*": ["apps/web/*"],
-      "@outcometrik/ui": ["libs/ui/core/src/index.ts"],
-      "@outcometrik/api": ["libs/ui/api/src/index.ts"],
-      "@outcometrik/system": ["libs/ui/modules/system/src/index.ts"],
-      "@outcometrik/example": ["libs/ui/modules/example/src/index.ts"],
-      "@outcometrik/ui/*": ["libs/ui/core/src/*"]
+      "@app/ui": ["libs/ui/core/src/index.ts"],
+      "@app/api": ["libs/ui/api/src/index.ts"],
+      "@app/system": ["libs/ui/modules/system/src/index.ts"],
+      "@app/example": ["libs/ui/modules/example/src/index.ts"],
+      "@app/ui/*": ["libs/ui/core/src/*"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

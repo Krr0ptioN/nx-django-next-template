@@ -11,10 +11,10 @@
   },
   "aliases": {
     "components": "@/app",
-    "ui": "@outcometrik/ui/components",
-    "utils": "@outcometrik/ui/lib/utils",
+    "ui": "@app/ui/components",
+    "utils": "@app/ui/lib/utils",
     "lib": "@/lib",
-    "hooks": "@outcometrik/ui/hooks"
+    "hooks": "@app/ui/hooks"
   },
   "iconLibrary": "lucide"
 }

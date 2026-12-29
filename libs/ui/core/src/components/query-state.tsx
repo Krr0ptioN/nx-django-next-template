@@ -7,7 +7,7 @@ import { Skeleton } from './skeleton';
 
 /**
  * Structural adapter for TanStack Query results (or any async query shape).
- * Keeps `@outcometrik/ui` decoupled from `@tanstack/react-query`.
+ * Keeps `@app/ui` decoupled from `@tanstack/react-query`.
  */
 export interface QueryLike<T> {
   data: T | undefined;

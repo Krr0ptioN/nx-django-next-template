@@ -49,13 +49,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_DB: outcometrik
-          POSTGRES_USER: outcometrik
+          POSTGRES_DB: app
+          POSTGRES_USER: app
           POSTGRES_PASSWORD: ${{ github.run_id }}
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U outcometrik -d outcometrik"
+          --health-cmd "pg_isready -U app -d app"
           --health-interval 5s --health-timeout 3s --health-retries 10
       valkey:
         image: valkey/valkey:8-alpine
@@ -72,8 +72,8 @@ jobs:
           --health-cmd "valkey-cli ping"
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
-      POSTGRES_DB: outcometrik
-      POSTGRES_USER: outcometrik
+      POSTGRES_DB: app
+      POSTGRES_USER: app
       POSTGRES_PASSWORD: ${{ github.run_id }}
       POSTGRES_HOST: localhost
       POSTGRES_PORT: 5432

@@ -151,7 +151,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "avg(pg_stat_statements_mean_exec_time_ms{service=\"outcometrik-db-perf\"})",
+          "expr": "avg(pg_stat_statements_mean_exec_time_ms{service=\"app-db-perf\"})",
           "legendFormat": "DB mean ms",
           "refId": "A"
         }
@@ -339,7 +339,7 @@
           "refId": "A"
         },
         {
-          "expr": "avg(pg_stat_statements_mean_exec_time_ms{service=\"outcometrik-db-perf\"})",
+          "expr": "avg(pg_stat_statements_mean_exec_time_ms{service=\"app-db-perf\"})",
           "legendFormat": "DB Mean Latency (ms)",
           "refId": "B"
         },
@@ -353,14 +353,14 @@
   ],
   "refresh": "5s",
   "schemaVersion": 39,
-  "tags": ["outcometrik", "infrastructure", "cadvisor", "node-exporter"],
+  "tags": ["app", "infrastructure", "cadvisor", "node-exporter"],
   "templating": {
     "list": []
   },
   "time": { "from": "now-15m", "to": "now" },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Outcometrik — Host & Container Infrastructure",
-  "uid": "outcometrik-infra-overview",
+  "title": "App — Host & Container Infrastructure",
+  "uid": "app-infra-overview",
   "version": 1
 }

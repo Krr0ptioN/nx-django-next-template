@@ -1,4 +1,4 @@
-import { ApiError, request } from '@outcometrik/api';
+import { ApiError, request } from '@app/api';
 import type { ExampleItemsResponse } from './types';
 
 function isExampleItem(value: unknown): value is { id: string; title: string } {

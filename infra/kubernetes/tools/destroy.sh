@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Complete destruction of the temporary Outcometrik deployment and ALL of its data
+# Complete destruction of the temporary App deployment and ALL of its data
 # from both the Kubernetes cluster and the PostgreSQL/NFS backup host.
 # Other namespaces and services remain untouched.
 
@@ -24,14 +24,14 @@ usage() {
   cat <<'EOF'
 Usage: destroy.sh [OPTIONS]
 
-Completely destroys the temporary Outcometrik deployment and all of its data
+Completely destroys the temporary App deployment and all of its data
 from the Kubernetes cluster and configured data server.
 
 Options:
   --yes                  Skip interactive confirmation prompt
   --dry-run              Print every destructive action without executing it
   --keep-argo-rollouts   Keep the argo-rollouts controller & CRDs installed
-  --keep-local-images    Keep the local Docker outcometrik-web image
+  --keep-local-images    Keep the local Docker app-web image
   -h, --help             Show this help message
 EOF
 }
@@ -87,61 +87,61 @@ run_action() {
 }
 
 echo "================================================================="
-echo "Outcometrik Complete Destruction Plan"
-echo "  Cluster:         ${K8S_SERVER} (ns: outcometrik)"
+echo "App Complete Destruction Plan"
+echo "  Cluster:         ${K8S_SERVER} (ns: app)"
 echo "  Data Server:     ${PVE2_HOST} LXC ${DATA_LXC_ID}"
-echo "  Purge PG17:      DROP DATABASE outcometrik; DROP ROLE outcometrik;"
-echo "  Purge NFS:       rm -rf /srv/nfs/datasets/outcometrik-backups"
-echo "  Purge PV:        nfs-10g-outcometrik-backups"
+echo "  Purge PG17:      DROP DATABASE app; DROP ROLE app;"
+echo "  Purge NFS:       rm -rf /srv/nfs/datasets/app-backups"
+echo "  Purge PV:        nfs-10g-app-backups"
 echo "  Purge Rollouts:  $([[ "${KEEP_ARGO_ROLLOUTS}" == "true" ]] && echo "NO (--keep-argo-rollouts)" || echo "YES (ns: argo-rollouts + CRDs)")"
-echo "  Purge Local Img: $([[ "${KEEP_LOCAL_IMAGES}" == "true" ]] && echo "NO (--keep-local-images)" || echo "YES (localhost:30500/outcometrik-web:${WEB_IMAGE_TAG})")"
+echo "  Purge Local Img: $([[ "${KEEP_LOCAL_IMAGES}" == "true" ]] && echo "NO (--keep-local-images)" || echo "YES (localhost:30500/app-web:${WEB_IMAGE_TAG})")"
 echo "  Preserved:       resources outside the application namespace"
 echo "================================================================="
 
 if [[ "${DRY_RUN}" == "false" && "${YES}" == "false" ]]; then
-  read -r -p "Type 'DELETE OUTCOMETRIK' to confirm complete destruction: " CONFIRM
-  if [[ "${CONFIRM}" != "DELETE OUTCOMETRIK" ]]; then
+  read -r -p "Type 'DELETE APP' to confirm complete destruction: " CONFIRM
+  if [[ "${CONFIRM}" != "DELETE APP" ]]; then
     echo "Aborted."
     exit 1
   fi
 fi
 
-echo "==> [1/7] Deleting all Kubernetes workloads, CRs, PVCs, and runtime secret in ns: outcometrik"
+echo "==> [1/7] Deleting all Kubernetes workloads, CRs, PVCs, and runtime secret in ns: app"
 run_action "Delete Kustomize prod bundle" \
-  kctl delete -k "${REPO_ROOT}/cluster/kubernetes/compute/apps/outcometrik/prod" --ignore-not-found=true --wait=true --timeout=120s
+  kctl delete -k "${REPO_ROOT}/cluster/kubernetes/compute/apps/app/prod" --ignore-not-found=true --wait=true --timeout=120s
 run_action "Delete any lingering Jobs, AnalysisRuns, and temporary runtime secret" \
-  kctl -n outcometrik delete job,analysisrun,rollout,analysistemplate,deployment,service,pvc,configmap,pdb,networkpolicy,serviceaccount --all --ignore-not-found=true
-run_action "Delete secret/outcometrik-runtime" \
-  kctl -n outcometrik delete secret outcometrik-runtime --ignore-not-found=true
+  kctl -n app delete job,analysisrun,rollout,analysistemplate,deployment,service,pvc,configmap,pdb,networkpolicy,serviceaccount --all --ignore-not-found=true
+run_action "Delete secret/app-runtime" \
+  kctl -n app delete secret app-runtime --ignore-not-found=true
 
 if [[ "${DRY_RUN}" == "false" ]]; then
-  echo "    Waiting for all pods in ns: outcometrik to terminate..."
-  kctl -n outcometrik wait --for=delete pod --all --timeout=120s >/dev/null 2>&1 || true
+  echo "    Waiting for all pods in ns: app to terminate..."
+  kctl -n app wait --for=delete pod --all --timeout=120s >/dev/null 2>&1 || true
 fi
 
-echo "==> [2/7] Deleting static PV nfs-10g-outcometrik-backups & NFS backup directory"
-run_action "Delete PV nfs-10g-outcometrik-backups" \
-  kctl delete pv nfs-10g-outcometrik-backups --ignore-not-found=true
+echo "==> [2/7] Deleting static PV nfs-10g-app-backups & NFS backup directory"
+run_action "Delete PV nfs-10g-app-backups" \
+  kctl delete pv nfs-10g-app-backups --ignore-not-found=true
 run_action "Remove the PostgreSQL backup directory on the data server" \
-  data_exec "rm -rf /srv/nfs/datasets/outcometrik-backups"
+  data_exec "rm -rf /srv/nfs/datasets/app-backups"
 
-echo "==> [3/7] Dropping PostgreSQL 17 database and role 'outcometrik' on the data server"
-run_action "Terminate sessions & DROP DATABASE/ROLE outcometrik" \
+echo "==> [3/7] Dropping PostgreSQL 17 database and role 'app' on the data server"
+run_action "Terminate sessions & DROP DATABASE/ROLE app" \
   data_exec "
     su - postgres -s /run/current-system/sw/bin/sh -c \"psql -v ON_ERROR_STOP=1\" <<'SQL'
 SELECT pg_terminate_backend(pid)
 FROM pg_stat_activity
-WHERE datname = 'outcometrik' AND pid <> pg_backend_pid();
-DROP DATABASE IF EXISTS outcometrik;
-DROP ROLE IF EXISTS outcometrik;
+WHERE datname = 'app' AND pid <> pg_backend_pid();
+DROP DATABASE IF EXISTS app;
+DROP ROLE IF EXISTS app;
 SQL
   "
 
-echo "==> [4/7] Defense-in-depth Valkey key scrub (outcometrik:* only)"
-run_action "Scrub any outcometrik:* keys on shared Valkey (leaving infisical untouched)" \
+echo "==> [4/7] Defense-in-depth Valkey key scrub (app:* only)"
+run_action "Scrub any app:* keys on shared Valkey (leaving infisical untouched)" \
   data_exec "
     for db in 0 1 2 3; do
-      keys=\$(valkey-cli -h "${VALKEY_HOST}" -n \"\$db\" --scan --pattern 'outcometrik:*' || true)
+      keys=\$(valkey-cli -h "${VALKEY_HOST}" -n \"\$db\" --scan --pattern 'app:*' || true)
       if [ -n \"\$keys\" ]; then
         printf '%s\n' \"\$keys\" | xargs -r valkey-cli -h "${VALKEY_HOST}" -n \"\$db\" del >/dev/null
       fi
@@ -160,8 +160,8 @@ fi
 
 echo "==> [6/7] Cleaning up local Docker web image"
 if [[ "${KEEP_LOCAL_IMAGES}" == "false" ]] && command -v docker >/dev/null 2>&1; then
-  run_action "Remove local image localhost:30500/outcometrik-web:${WEB_IMAGE_TAG}" \
-    docker rmi -f "localhost:30500/outcometrik-web:${WEB_IMAGE_TAG}"
+  run_action "Remove local image localhost:30500/app-web:${WEB_IMAGE_TAG}" \
+    docker rmi -f "localhost:30500/app-web:${WEB_IMAGE_TAG}"
 else
   echo "    Skipped."
 fi
@@ -173,19 +173,19 @@ if [[ "${DRY_RUN}" == "true" ]]; then
 fi
 
 FAIL=0
-REMAINING_PODS="$(kctl -n outcometrik get pods --no-headers 2>/dev/null | wc -l | tr -d '[:space:]')"
+REMAINING_PODS="$(kctl -n app get pods --no-headers 2>/dev/null | wc -l | tr -d '[:space:]')"
 if [[ "${REMAINING_PODS}" != "0" ]]; then
-  echo "    FAIL: ${REMAINING_PODS} pods still exist in ns: outcometrik" >&2
+  echo "    FAIL: ${REMAINING_PODS} pods still exist in ns: app" >&2
   FAIL=1
 else
-  echo "    OK: 0 pods in ns: outcometrik"
+  echo "    OK: 0 pods in ns: app"
 fi
 
-if kctl get pv nfs-10g-outcometrik-backups >/dev/null 2>&1; then
-  echo "    FAIL: PV nfs-10g-outcometrik-backups still exists" >&2
+if kctl get pv nfs-10g-app-backups >/dev/null 2>&1; then
+  echo "    FAIL: PV nfs-10g-app-backups still exists" >&2
   FAIL=1
 else
-  echo "    OK: PV nfs-10g-outcometrik-backups deleted"
+  echo "    OK: PV nfs-10g-app-backups deleted"
 fi
 
 if [[ "${KEEP_ARGO_ROLLOUTS}" == "false" ]] && kctl get ns argo-rollouts >/dev/null 2>&1; then
@@ -195,12 +195,12 @@ elif [[ "${KEEP_ARGO_ROLLOUTS}" == "false" ]]; then
   echo "    OK: namespace argo-rollouts deleted"
 fi
 
-PG_CHECK="$(data_exec "su - postgres -s /run/current-system/sw/bin/sh -c \"psql -tAc \\\"SELECT datname FROM pg_database WHERE datname IN ('outcometrik','infisical') ORDER BY datname\\\"\"")"
-if echo "${PG_CHECK}" | grep -qx "outcometrik"; then
-  echo "    FAIL: PostgreSQL database 'outcometrik' still exists!" >&2
+PG_CHECK="$(data_exec "su - postgres -s /run/current-system/sw/bin/sh -c \"psql -tAc \\\"SELECT datname FROM pg_database WHERE datname IN ('app','infisical') ORDER BY datname\\\"\"")"
+if echo "${PG_CHECK}" | grep -qx "app"; then
+  echo "    FAIL: PostgreSQL database 'app' still exists!" >&2
   FAIL=1
 else
-  echo "    OK: PostgreSQL database 'outcometrik' dropped"
+  echo "    OK: PostgreSQL database 'app' dropped"
 fi
 if echo "${PG_CHECK}" | grep -qx "infisical"; then
   echo "    OK: PostgreSQL database 'infisical' intact"
@@ -208,11 +208,11 @@ else
   echo "    WARN: PostgreSQL database 'infisical' not found" >&2
 fi
 
-if data_exec "test -d /srv/nfs/datasets/outcometrik-backups"; then
-  echo "    FAIL: /srv/nfs/datasets/outcometrik-backups still exists" >&2
+if data_exec "test -d /srv/nfs/datasets/app-backups"; then
+  echo "    FAIL: /srv/nfs/datasets/app-backups still exists" >&2
   FAIL=1
 else
-  echo "    OK: /srv/nfs/datasets/outcometrik-backups deleted"
+  echo "    OK: /srv/nfs/datasets/app-backups deleted"
 fi
 
 if [[ "${FAIL}" -ne 0 ]]; then
@@ -222,5 +222,5 @@ fi
 
 echo ""
 echo "================================================================="
-echo "Outcometrik completely destroyed from cluster and data server!"
+echo "App completely destroyed from cluster and data server!"
 echo "================================================================="

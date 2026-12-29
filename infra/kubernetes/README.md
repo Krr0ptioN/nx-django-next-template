@@ -10,7 +10,7 @@ CRDs/controller to be installed in the cluster before they can be applied.
 1. Update the immutable image tag in `base/kustomization.yaml` and the matching
    `app.kubernetes.io/version` and `release` pod labels.
 2. Argo Rollouts creates the new ReplicaSet and points
-   `outcometrik-api-preview` at it. The active `outcometrik-api` Service still
+   `app-api-preview` at it. The active `app-api` Service still
    points at the previous ReplicaSet.
 3. The pre-promotion AnalysisRun starts a Kubernetes Job using the same image.
    The Job runs `pre_cutover_migrate`, which verifies the migration plan,
@@ -28,14 +28,14 @@ adapter, not the production Kubernetes switch.
 
 ## Required cluster-owned inputs
 
-The namespace must contain a Secret named `outcometrik-runtime`, populated by
+The namespace must contain a Secret named `app-runtime`, populated by
 the cluster secret manager (for example External Secrets). It must provide the
 Django/database and Celery settings consumed by the image, including both the
 `DATABASE_URL` settings contract and the `POSTGRES_DB`, `POSTGRES_HOST`,
 `POSTGRES_PASSWORD`, `POSTGRES_PORT`, and `POSTGRES_USER` values required by
 `backup-db.sh`.
 
-The `outcometrik-db-backups` PVC must use encrypted, retained storage approved
+The `app-db-backups` PVC must use encrypted, retained storage approved
 by the cluster owner. A default storage class is not a production backup
 policy. Prefer the institution's managed PostgreSQL snapshot/PITR adapter when
 one is available; the current repository adapter records a `pg_dump` identity

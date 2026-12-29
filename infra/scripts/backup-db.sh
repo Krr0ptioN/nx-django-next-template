@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Outcometrik synthetic/demo PostgreSQL backup script (OPS-02).
+# App synthetic/demo PostgreSQL backup script (OPS-02).
 # Creates a PostgreSQL custom-format (.dump) backup and SHA-256 checksum
 # without printing credentials to stdout or stderr.
 
@@ -9,13 +9,13 @@ umask 077
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-DB_NAME="${POSTGRES_DB:-outcometrik}"
+DB_NAME="${POSTGRES_DB:-app}"
 DB_HOST="${POSTGRES_HOST:-localhost}"
 DB_PORT="${POSTGRES_PORT:-5432}"
-DB_USER="${POSTGRES_USER:-outcometrik}"
+DB_USER="${POSTGRES_USER:-app}"
 OUTPUT_DIR="${BACKUP_OUTPUT_DIR:-${REPO_ROOT}/infra/backups}"
 OUTPUT_FILE=""
-PREFIX="outcometrik"
+PREFIX="app"
 
 usage() {
   cat <<'EOF'
@@ -25,13 +25,13 @@ Dump a synthetic/demo PostgreSQL database in custom format (pg_dump -Fc)
 and write an accompanying .sha256 checksum file.
 
 Options:
-  --db NAME           Target PostgreSQL database name (default: $POSTGRES_DB or outcometrik)
+  --db NAME           Target PostgreSQL database name (default: $POSTGRES_DB or app)
   --host HOST         PostgreSQL host or socket dir (default: $POSTGRES_HOST or localhost)
   --port PORT         PostgreSQL port (default: $POSTGRES_PORT or 5432)
-  --user USER         PostgreSQL user (default: $POSTGRES_USER or outcometrik)
+  --user USER         PostgreSQL user (default: $POSTGRES_USER or app)
   --output-dir DIR    Directory for backup artifacts (default: infra/backups)
   --output-file PATH  Explicit output .dump file path (overrides --output-dir/--prefix)
-  --prefix NAME       Filename prefix (default: outcometrik)
+  --prefix NAME       Filename prefix (default: app)
   -h, --help          Show this help message and exit
 
 Authentication:

@@ -7,7 +7,7 @@
 
 ## 1. Canonical Auditable Event Catalogue
 
-All sensitive mutations across Outcometrik emit an append-only `AuditEvent` (`libs/modules/access/access/models.py`) inside the same `@transaction.atomic` block as the domain mutation, ensuring failed or rolled-back operations never leave orphan audit records.
+All sensitive mutations across App emit an append-only `AuditEvent` (`libs/modules/access/access/models.py`) inside the same `@transaction.atomic` block as the domain mutation, ensuring failed or rolled-back operations never leave orphan audit records.
 
 The canonical action registry is defined in `libs/modules/access/access/audit.py` (`AuditAction` / `CANONICAL_AUDIT_EVENTS`):
 
@@ -60,10 +60,10 @@ All scripts live in `infra/scripts/` and are non-interactive, credential-safe (n
 ```bash
 # Supply credentials via PGPASSWORD, POSTGRES_PASSWORD, or ~/.pgpass
 ./infra/scripts/backup-db.sh \
-  --db outcometrik \
+  --db app \
   --host localhost \
   --port 5432 \
-  --user outcometrik
+  --user app
 ```
 - Uses `pg_dump --format=custom --no-owner --no-privileges` (`.dump`).
 - Generates a companion `<file>.sha256` checksum file.
@@ -73,11 +73,11 @@ All scripts live in `infra/scripts/` and are non-interactive, credential-safe (n
 ```bash
 ./infra/scripts/restore-db.sh \
   --dump infra/backups/<filename>.dump \
-  --target-db outcometrik_recovery_test \
+  --target-db app_recovery_test \
   --confirm-overwrite \
   --host localhost \
   --port 5432 \
-  --user outcometrik
+  --user app
 ```
 - **Safety guards:** refuses to run without explicit `--target-db` and `--confirm-overwrite`, refuses protected database names (`production`, `prod`), and verifies the `.sha256` checksum before calling `pg_restore --clean --if-exists --exit-on-error`.
 - **Post-restore verification:**
@@ -90,17 +90,17 @@ All scripts live in `infra/scripts/` and are non-interactive, credential-safe (n
 Run against a local/Docker PostgreSQL instance:
 ```bash
 ./infra/scripts/rehearse-recovery.sh \
-  --target-db outcometrik_recovery_test \
+  --target-db app_recovery_test \
   --host localhost \
   --port 5432 \
-  --user outcometrik
+  --user app
 ```
 Or run completely self-contained using an ephemeral local PostgreSQL cluster (requires `initdb`/`pg_ctl` on `PATH`):
 ```bash
 ./infra/scripts/rehearse-recovery.sh --ephemeral-pg
 ```
 The rehearsal executes:
-1. Recreates isolated `outcometrik_recovery_test`, runs `migrate --noinput` and `seed_demo` (with an ephemeral generated synthetic password).
+1. Recreates isolated `app_recovery_test`, runs `migrate --noinput` and `seed_demo` (with an ephemeral generated synthetic password).
 2. Captures pre-backup table counts and a deterministic SHA-256 digest of all `access_auditevent` rows.
 3. Runs `backup-db.sh`.
 4. Simulates catastrophic data loss (`DROP DATABASE` + `CREATE DATABASE`).
@@ -118,7 +118,7 @@ Executed on **2026-12-17T17:06:21Z** via `./infra/scripts/rehearse-recovery.sh -
 | Metric / Invariant | Recorded Result |
 | :--- | :--- |
 | **PostgreSQL Version** | `18.6` |
-| **Target Database** | `outcometrik_recovery_test` (isolated ephemeral cluster) |
+| **Target Database** | `app_recovery_test` (isolated ephemeral cluster) |
 | **Backup Format & Size** | Custom format (`pg_dump -Fc`), `494,319` bytes (~483 KB) |
 | **Backup SHA-256** | `831ff3d8f7ba3df4e5ef8b5473ba8c93f855ce6de5d70b7478462f9249502328` |
 | **Backup Duration** | `130 ms` |

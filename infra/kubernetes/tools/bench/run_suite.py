@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Comprehensive Outcometrik benchmark, scalability, and resilience orchestrator.
+"""Comprehensive App benchmark, scalability, and resilience orchestrator.
 
 Drives cross-host k6 load from the configured worker host,
 streams metrics to the configured Prometheus remote-write endpoint,
 executes 1-vs-2 replica scalability A/B trials and live chaos drills (R1-R4),
-and archives all raw JSON telemetry bundles under docs/reports/data/outcometrik/.
+and archives all raw JSON telemetry bundles under docs/reports/data/app/.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ KUBECONFIG = Path(os.environ["KUBECONFIG"])
 K8S_SERVER = os.environ["K8S_SERVER"]
 PROM_URL = os.environ["PROM_URL"]
 LOKI_URL = os.environ["LOKI_URL"]
-BASE_URL = os.environ["OUTCOMETRIK_BASE_URL"]
+BASE_URL = os.environ["APP_BASE_URL"]
 DEMO_PASSWORD = os.environ["DEMO_PASSWORD"]
 STAFF_USERNAME = os.environ["STAFF_USERNAME"]
 STUDENT_USERNAME = os.environ["STUDENT_USERNAME"]
@@ -106,7 +106,7 @@ def capture_pg17_snapshot() -> dict[str, Any]:
                       ELSE 100.0 END AS cache_hit_pct,
                  tup_returned, tup_fetched, tup_inserted, tup_updated, tup_deleted,
                  deadlocks, temp_files, temp_bytes
-          FROM pg_stat_database WHERE datname = 'outcometrik'
+          FROM pg_stat_database WHERE datname = 'app'
         ) d
       ),
       'top_tables', (
@@ -125,12 +125,12 @@ def capture_pg17_snapshot() -> dict[str, Any]:
           'dead', (SELECT count(*) FROM jobs_outboxmessage WHERE status = 'dead')
         )
       ),
-      'db_size_bytes', pg_database_size('outcometrik')
+      'db_size_bytes', pg_database_size('app')
     );
     """
     res = lxc_exec(
         DATA_LXC_ID,
-        f"su - postgres -s /run/current-system/sw/bin/sh -c \"psql -d outcometrik -tAc {shlex.quote(sql)}\"",
+        f"su - postgres -s /run/current-system/sw/bin/sh -c \"psql -d app -tAc {shlex.quote(sql)}\"",
         check=False,
     )
     try:
@@ -140,7 +140,7 @@ def capture_pg17_snapshot() -> dict[str, Any]:
 
 
 def upload_k6_script() -> None:
-    script_path = REPO_ROOT / "tools/outcometrik/bench/k6-outcometrik.js"
+    script_path = REPO_ROOT / "tools/app/bench/k6-app.js"
     content = script_path.read_text(encoding="utf-8")
     proc = subprocess.run(
         [
@@ -148,7 +148,7 @@ def upload_k6_script() -> None:
             "-o",
             "BatchMode=yes",
             PVE2_HOST,
-            f"pct exec {WORKER_LXC_ID} -- /run/current-system/sw/bin/bash -lc 'mkdir -p /tmp/outcometrik-bench && cat > /tmp/outcometrik-bench/k6-outcometrik.js'",
+            f"pct exec {WORKER_LXC_ID} -- /run/current-system/sw/bin/bash -lc 'mkdir -p /tmp/app-bench && cat > /tmp/app-bench/k6-app.js'",
         ],
         input=content,
         text=True,
@@ -166,8 +166,8 @@ def run_k6(
     save_raw_samples: bool = False,
 ) -> dict[str, Any]:
     t_start = time.time()
-    remote_summary = f"/tmp/outcometrik-bench/summary-{name}.json"
-    remote_raw = f"/tmp/outcometrik-bench/raw-{name}.json"
+    remote_summary = f"/tmp/app-bench/summary-{name}.json"
+    remote_raw = f"/tmp/app-bench/raw-{name}.json"
     env_vars = {
         "BASE_URL": BASE_URL,
         "DEMO_PASSWORD": DEMO_PASSWORD,
@@ -187,7 +187,7 @@ def run_k6(
     cmd = (
         f"rm -f {remote_summary} {remote_raw}; "
         f"{env_str} k6 run {out_flags} --tag run={name} --tag scenario={scenario} "
-        f"/tmp/outcometrik-bench/k6-outcometrik.js"
+        f"/tmp/app-bench/k6-app.js"
     )
     print(f"==> Running k6 [{name}] (scenario={scenario})...")
     proc = lxc_exec(WORKER_LXC_ID, cmd, check=False)
@@ -243,8 +243,8 @@ def run_k6(
         "k6_vus_series": prom_range("max(k6_vus)", t_start, t_end),
         "k6_p95_series": prom_range("max(k6_http_req_duration_p95)", t_start, t_end),
     }
-    loki_total = loki_count('{namespace="outcometrik"}', int(t_start * 1e9), int(t_end * 1e9))
-    loki_errors = loki_count('{namespace="outcometrik"} |~ "(?i)(error|exception|traceback| 50[0-9] )"', int(t_start * 1e9), int(t_end * 1e9))
+    loki_total = loki_count('{namespace="app"}', int(t_start * 1e9), int(t_end * 1e9))
+    loki_errors = loki_count('{namespace="app"} |~ "(?i)(error|exception|traceback| 50[0-9] )"', int(t_start * 1e9), int(t_end * 1e9))
 
     record = {
         "name": name,
@@ -277,7 +277,7 @@ def run_k6(
 def wait_rollout_replicas(expected: int, timeout_s: int = 120) -> float:
     t0 = time.time()
     while time.time() - t0 < timeout_s:
-        res = kctl("-n", "outcometrik", "get", "rollout", "outcometrik-api", "-o", "json", check=False)
+        res = kctl("-n", "app", "get", "rollout", "app-api", "-o", "json", check=False)
         if res.returncode == 0:
             data = json.loads(res.stdout)
             status = data.get("status", {})
@@ -312,15 +312,15 @@ def run_chaos_drill(name: str, out_dir: Path, fault_fn) -> dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run full Outcometrik benchmark, scalability & chaos suite.")
+    parser = argparse.ArgumentParser(description="Run full App benchmark, scalability & chaos suite.")
     parser.add_argument("--soak-duration", default="3m", help="Soak duration (default: 3m)")
     parser.add_argument("--run-id", default=dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ"))
     parser.add_argument("--skip-worker-lifecycle", action="store_true", help="Assume the worker is already up and keep it up")
     args = parser.parse_args()
 
-    out_dir = REPO_ROOT / "docs/reports/data/outcometrik" / args.run_id
+    out_dir = REPO_ROOT / "docs/reports/data/app" / args.run_id
     out_dir.mkdir(parents=True, exist_ok=True)
-    print(f"=== Outcometrik Comprehensive Benchmark Suite (RUN_ID={args.run_id}) ===")
+    print(f"=== App Comprehensive Benchmark Suite (RUN_ID={args.run_id}) ===")
     print(f"    Output dir: {out_dir}")
 
     if not args.skip_worker_lifecycle:
@@ -350,7 +350,7 @@ def main() -> int:
 
         # Phase 2: Statistical Scalability A/B (1 Replica vs 2 Replicas, N=3 trials each)
         print("\n=== PHASE 2: Scalability A/B Study (1 Replica vs 2 Replicas, 3 trials each) ===")
-        kctl("-n", "outcometrik", "patch", "rollout", "outcometrik-api", "--type=merge", "-p", '{"spec":{"replicas":1}}')
+        kctl("-n", "app", "patch", "rollout", "app-api", "--type=merge", "-p", '{"spec":{"replicas":1}}')
         wait_rollout_replicas(1)
         time.sleep(10)
         for trial in (1, 2, 3):
@@ -363,7 +363,7 @@ def main() -> int:
             )
             time.sleep(10)
 
-        kctl("-n", "outcometrik", "patch", "rollout", "outcometrik-api", "--type=merge", "-p", '{"spec":{"replicas":2}}')
+        kctl("-n", "app", "patch", "rollout", "app-api", "--type=merge", "-p", '{"spec":{"replicas":2}}')
         wait_rollout_replicas(2)
         time.sleep(10)
         for trial in (1, 2, 3):
@@ -381,10 +381,10 @@ def main() -> int:
 
         # R1: Kill 1 of 2 API pods under active load
         def r1_kill_api_pod(meta: dict[str, Any]) -> None:
-            pods = kctl("-n", "outcometrik", "get", "pods", "-l", "app.kubernetes.io/name=outcometrik-api", "-o", "jsonpath={.items[0].metadata.name}").stdout.strip()
+            pods = kctl("-n", "app", "get", "pods", "-l", "app.kubernetes.io/name=app-api", "-o", "jsonpath={.items[0].metadata.name}").stdout.strip()
             meta["killed_pod"] = pods
             t0 = time.time()
-            kctl("-n", "outcometrik", "delete", "pod", pods, "--grace-period=0", "--force", check=False)
+            kctl("-n", "app", "delete", "pod", pods, "--grace-period=0", "--force", check=False)
             meta["ttr_seconds"] = wait_rollout_replicas(2, timeout_s=90)
             meta["wall_recovery_s"] = round(time.time() - t0, 2)
 
@@ -394,11 +394,11 @@ def main() -> int:
         # R2: Valkey cache outage (FailOpenValkeyCache verification)
         def r2_valkey_cache_outage(meta: dict[str, Any]) -> None:
             t0 = time.time()
-            kctl("-n", "outcometrik", "scale", "deployment/valkey-cache", "--replicas=0")
+            kctl("-n", "app", "scale", "deployment/valkey-cache", "--replicas=0")
             meta["outage_duration_s"] = 20
             time.sleep(20)
-            kctl("-n", "outcometrik", "scale", "deployment/valkey-cache", "--replicas=1")
-            kctl("-n", "outcometrik", "rollout", "status", "deployment/valkey-cache", "--timeout=60s")
+            kctl("-n", "app", "scale", "deployment/valkey-cache", "--replicas=1")
+            kctl("-n", "app", "rollout", "status", "deployment/valkey-cache", "--timeout=60s")
             meta["ttr_seconds"] = round(time.time() - t0 - 20, 2)
 
         run_chaos_drill("09_chaos_r2_valkey_cache_outage", out_dir, r2_valkey_cache_outage)
@@ -406,11 +406,11 @@ def main() -> int:
 
         # R3: Celery worker kill & outbox recovery
         def r3_celery_worker_kill(meta: dict[str, Any]) -> None:
-            pod = kctl("-n", "outcometrik", "get", "pods", "-l", "app.kubernetes.io/name=outcometrik-worker", "-o", "jsonpath={.items[0].metadata.name}").stdout.strip()
+            pod = kctl("-n", "app", "get", "pods", "-l", "app.kubernetes.io/name=app-worker", "-o", "jsonpath={.items[0].metadata.name}").stdout.strip()
             meta["killed_pod"] = pod
             t0 = time.time()
-            kctl("-n", "outcometrik", "delete", "pod", pod, "--grace-period=0", "--force", check=False)
-            kctl("-n", "outcometrik", "rollout", "status", "deployment/outcometrik-worker", "--timeout=90s")
+            kctl("-n", "app", "delete", "pod", pod, "--grace-period=0", "--force", check=False)
+            kctl("-n", "app", "rollout", "status", "deployment/app-worker", "--timeout=90s")
             meta["ttr_seconds"] = round(time.time() - t0, 2)
 
         run_chaos_drill("10_chaos_r3_celery_worker_kill", out_dir, r3_celery_worker_kill)
@@ -425,17 +425,17 @@ def main() -> int:
                         "template": {
                             "metadata": {
                                 "annotations": {"example.invalid/chaos-rollout-ts": str(int(t0))},
-                                "labels": {"release": f"outcometrik-api-r4-{int(t0)}"},
+                                "labels": {"release": f"app-api-r4-{int(t0)}"},
                             }
                         }
                     }
                 }
             )
-            kctl("-n", "outcometrik", "patch", "rollout", "outcometrik-api", "--type=merge", "-p", patch)
+            kctl("-n", "app", "patch", "rollout", "app-api", "--type=merge", "-p", patch)
             # Wait for AnalysisRun + promotion to complete
             time.sleep(5)
             meta["ttr_seconds"] = wait_rollout_replicas(2, timeout_s=180)
-            ar_res = kctl("-n", "outcometrik", "get", "analysisrun", "-o", "json", check=False)
+            ar_res = kctl("-n", "app", "get", "analysisrun", "-o", "json", check=False)
             if ar_res.returncode == 0:
                 items = json.loads(ar_res.stdout).get("items", [])
                 if items:

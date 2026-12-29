@@ -6,8 +6,8 @@ Local Docker Compose definitions and infrastructure automation. Database-specifi
 
 The Kubernetes deployment integration lives in `infra/kubernetes/base`. Argo CD
 owns synchronization, and the Argo Rollouts controller owns the blue/green
-cutover. The new ReplicaSet is exposed through `outcometrik-api-preview` while
-the active `outcometrik-api` Service remains on the current version.
+cutover. The new ReplicaSet is exposed through `app-api-preview` while
+the active `app-api` Service remains on the current version.
 
 Argo Rollouts runs the existing `pre_cutover_migrate` command as a
 pre-promotion Analysis Job. The Job performs plan, backup, advisory-lock,
@@ -15,15 +15,15 @@ bounded migration, system-health, and preview-health gates. Only a successful
 AnalysisRun lets the controller switch the active Service selector. Failed
 gates leave the current version serving traffic.
 
-The cluster must provide Argo Rollouts, the `outcometrik-runtime` secret through
+The cluster must provide Argo Rollouts, the `app-runtime` secret through
 the cluster secret manager, and encrypted retained storage for the
-`outcometrik-db-backups` PVC. See [`infra/kubernetes/README.md`](kubernetes/README.md)
+`app-db-backups` PVC. See [`infra/kubernetes/README.md`](kubernetes/README.md)
 for the release, backup, and rollback contract.
 
 ## API deployment inventory
 
 The Kubernetes deployment owner is Argo CD, with Argo Rollouts owning the
-`outcometrik-api` blue/green Service selector switch. GitHub Actions remains the
+`app-api` blue/green Service selector switch. GitHub Actions remains the
 artifact builder and publishes immutable commit-tagged API images to GHCR. The
 GitOps release updates the pinned image tag in `infra/kubernetes/base` and Argo
 CD reconciles that commit into the cluster.

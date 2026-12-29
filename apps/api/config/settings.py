@@ -186,8 +186,8 @@ else:
     DATABASES = {
         "default": {
             "ENGINE": os.getenv("DJANGO_DB_ENGINE", "django.db.backends.postgresql"),
-            "NAME": os.getenv("POSTGRES_DB", "outcometrik"),
-            "USER": os.getenv("POSTGRES_USER", "outcometrik"),
+            "NAME": os.getenv("POSTGRES_DB", "app"),
+            "USER": os.getenv("POSTGRES_USER", "app"),
             "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
             "HOST": os.getenv("POSTGRES_HOST", "localhost"),
             "PORT": os.getenv("POSTGRES_PORT", "5432"),
@@ -227,12 +227,12 @@ CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://valkey:6379/
 # visibility timeout must exceed the hard task limit and the retry backoff
 # window, otherwise a running task can be delivered a second time before it
 # has a chance to acknowledge the original message.
-CELERY_DEFAULT_EXCHANGE = "outcometrik"
+CELERY_DEFAULT_EXCHANGE = "app"
 CELERY_DEFAULT_QUEUE = "default"
 CELERY_VISIBILITY_TIMEOUT = parse_positive_int("CELERY_VISIBILITY_TIMEOUT", 7200)
 _CELERY_RESULT_EXPIRES = parse_positive_int("CELERY_RESULT_EXPIRES", 86400)
-CELERY_BROKER_KEY_PREFIX = os.getenv("CELERY_BROKER_KEY_PREFIX", "outcometrik:broker:")
-CELERY_RESULT_KEY_PREFIX = os.getenv("CELERY_RESULT_KEY_PREFIX", "outcometrik:result:")
+CELERY_BROKER_KEY_PREFIX = os.getenv("CELERY_BROKER_KEY_PREFIX", "app:broker:")
+CELERY_RESULT_KEY_PREFIX = os.getenv("CELERY_RESULT_KEY_PREFIX", "app:result:")
 
 CELERY_TASK_DEFAULT_QUEUE = CELERY_DEFAULT_QUEUE
 CELERY_TASK_DEFAULT_EXCHANGE = CELERY_DEFAULT_EXCHANGE
@@ -297,7 +297,7 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 DJANGO_CACHE_URL = os.getenv("DJANGO_CACHE_URL", "").strip()
-_CACHE_KEY_PREFIX = os.getenv("DJANGO_CACHE_KEY_PREFIX", "outcometrik")
+_CACHE_KEY_PREFIX = os.getenv("DJANGO_CACHE_KEY_PREFIX", "app")
 _CACHE_DEFAULT_TIMEOUT = parse_positive_int("DJANGO_CACHE_DEFAULT_TIMEOUT", 300)
 PUBLISHED_CACHE_TIMEOUT = parse_positive_int("PUBLISHED_CACHE_TIMEOUT", 300)
 PUBLISHED_CACHE_LOCK_TIMEOUT = parse_positive_int("PUBLISHED_CACHE_LOCK_TIMEOUT", 5)
@@ -328,7 +328,7 @@ else:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-            "LOCATION": "outcometrik-local-cache",
+            "LOCATION": "app-local-cache",
             "KEY_PREFIX": _CACHE_KEY_PREFIX,
             "TIMEOUT": _CACHE_DEFAULT_TIMEOUT,
         }

@@ -57,7 +57,7 @@ def test_otel_explicit_false_is_strict_noop(monkeypatch):
 
 def test_otel_enabled_emits_custom_spans_with_in_memory_exporter(monkeypatch):
     monkeypatch.setenv("OTEL_ENABLED", "true")
-    monkeypatch.setenv("OTEL_SERVICE_NAME", "outcometrik-api-test")
+    monkeypatch.setenv("OTEL_SERVICE_NAME", "app-api-test")
 
     exporter = InMemorySpanExporter()
     initialized = telemetry.configure_telemetry(
@@ -131,9 +131,9 @@ def test_json_trace_formatter_correlates_active_span_ids(monkeypatch):
         is True
     )
 
-    formatter = telemetry.JsonTraceFormatter(service_name="outcometrik-api")
+    formatter = telemetry.JsonTraceFormatter(service_name="app-api")
     record = logging.LogRecord(
-        name="outcometrik.test",
+        name="app.test",
         level=logging.INFO,
         pathname=__file__,
         lineno=1,
@@ -148,7 +148,7 @@ def test_json_trace_formatter_correlates_active_span_ids(monkeypatch):
 
     payload = json.loads(formatted)
     assert payload["level"] == "INFO"
-    assert payload["service"] == "outcometrik-api"
+    assert payload["service"] == "app-api"
     assert payload["message"] == "scoring finished for CSE321"
     assert payload["trace_id"] == expected_trace_id
     assert payload["span_id"] == expected_span_id
@@ -157,7 +157,7 @@ def test_json_trace_formatter_correlates_active_span_ids(monkeypatch):
 def test_pyroscope_opt_in_bootstrap(monkeypatch):
     monkeypatch.setenv("PYROSCOPE_ENABLED", "true")
     monkeypatch.setenv("PYROSCOPE_SERVER_ADDRESS", "http://pyroscope:4040")
-    monkeypatch.setenv("PYROSCOPE_APPLICATION_NAME", "outcometrik-api-perf")
+    monkeypatch.setenv("PYROSCOPE_APPLICATION_NAME", "app-api-perf")
 
     fake_pyroscope = types.ModuleType("pyroscope")
     fake_pyroscope.configure = MagicMock()
@@ -165,7 +165,7 @@ def test_pyroscope_opt_in_bootstrap(monkeypatch):
 
     assert telemetry.configure_pyroscope() is True
     fake_pyroscope.configure.assert_called_once_with(
-        application_name="outcometrik-api-perf",
+        application_name="app-api-perf",
         server_address="http://pyroscope:4040",
         tags={"env": "development"},
     )

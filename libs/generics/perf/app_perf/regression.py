@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from outcometrik_perf.stats import MIN_SAMPLES_FOR_P95
+from app_perf.stats import MIN_SAMPLES_FOR_P95
 
 
 @dataclass(frozen=True)

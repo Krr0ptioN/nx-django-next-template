@@ -4,12 +4,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   skipTrailingSlashRedirect: true,
   transpilePackages: [
-    '@outcometrik/system',
-    '@outcometrik/example',
-    '@outcometrik/ui',
+    '@app/system',
+    '@app/example',
+    '@app/ui',
   ],
   experimental: {
-    optimizePackageImports: ['@outcometrik/ui'],
+    optimizePackageImports: ['@app/ui'],
   },
   async rewrites() {
     const upstream = process.env.API_UPSTREAM ?? 'http://127.0.0.1:8000';

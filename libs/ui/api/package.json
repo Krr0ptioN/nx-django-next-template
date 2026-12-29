@@ -1,5 +1,5 @@
 {
-  "name": "@outcometrik/api",
+  "name": "@app/api",
   "private": true,
   "version": "0.0.0",
   "exports": {

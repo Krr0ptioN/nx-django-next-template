@@ -293,7 +293,7 @@
   ],
   "refresh": "5s",
   "schemaVersion": 39,
-  "tags": ["outcometrik", "k6", "performance"],
+  "tags": ["app", "k6", "performance"],
   "templating": {
     "list": [
       {
@@ -315,7 +315,7 @@
     ]
   },
   "time": { "from": "now-15m", "to": "now" },
-  "title": "Outcometrik — k6 Load Testing Overview",
-  "uid": "outcometrik-k6-overview",
+  "title": "App — k6 Load Testing Overview",
+  "uid": "app-k6-overview",
   "version": 1
 }

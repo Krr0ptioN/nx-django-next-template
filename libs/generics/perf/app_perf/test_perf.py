@@ -1,4 +1,4 @@
-"""Unit tests for outcometrik_perf helpers."""
+"""Unit tests for app_perf helpers."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from outcometrik_perf import (
+from app_perf import (
     compare_runs,
     evaluate_targets,
     fmt_bytes,
@@ -45,7 +45,7 @@ def test_percentile_and_summarize():
 
 def test_summarize_sorts_samples_at_most_once(monkeypatch):
     """Performance guard: summarize() must sort once (O(n log n)), not per percentile."""
-    from outcometrik_perf import stats as stats_module
+    from app_perf import stats as stats_module
 
     real_sorted = sorted
     sort_calls = 0
@@ -207,7 +207,7 @@ def test_evaluate_targets_and_compare_runs(tmp_path: Path):
     assert comp_map["slow_query"].delta_pct == 100.0
 
     md = render_markdown(current, targets, comparison=comparison)
-    assert "# Outcometrik Performance Benchmark Summary" in md
+    assert "# App Performance Benchmark Summary" in md
     assert "## Baseline Regression Comparison" in md
     assert "REGRESSION" in md
 

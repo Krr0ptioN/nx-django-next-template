@@ -260,22 +260,22 @@ importers:
 
   apps/web:
     dependencies:
-      '@outcometrik/academic':
+      '@app/academic':
         specifier: workspace:*
         version: link:../../libs/ui/modules/academic
-      '@outcometrik/access':
+      '@app/access':
         specifier: workspace:*
         version: link:../../libs/ui/modules/access
-      '@outcometrik/api':
+      '@app/api':
         specifier: workspace:*
         version: link:../../libs/ui/api
-      '@outcometrik/reports':
+      '@app/reports':
         specifier: workspace:*
         version: link:../../libs/ui/modules/reports
-      '@outcometrik/system':
+      '@app/system':
         specifier: workspace:*
         version: link:../../libs/ui/modules/system
-      '@outcometrik/ui':
+      '@app/ui':
         specifier: workspace:*
         version: link:../../libs/ui/core
       '@tailwindcss/postcss':
@@ -359,13 +359,13 @@ importers:
 
   libs/ui/modules/academic:
     dependencies:
-      '@outcometrik/access':
+      '@app/access':
         specifier: workspace:*
         version: link:../access
-      '@outcometrik/api':
+      '@app/api':
         specifier: workspace:*
         version: link:../../api
-      '@outcometrik/ui':
+      '@app/ui':
         specifier: workspace:*
         version: link:../../core
       '@tanstack/react-query':
@@ -386,10 +386,10 @@ importers:
 
   libs/ui/modules/access:
     dependencies:
-      '@outcometrik/api':
+      '@app/api':
         specifier: workspace:*
         version: link:../../api
-      '@outcometrik/ui':
+      '@app/ui':
         specifier: workspace:*
         version: link:../../core
       '@tanstack/react-query':
@@ -407,10 +407,10 @@ importers:
 
   libs/ui/modules/reports:
     dependencies:
-      '@outcometrik/api':
+      '@app/api':
         specifier: workspace:*
         version: link:../../api
-      '@outcometrik/ui':
+      '@app/ui':
         specifier: workspace:*
         version: link:../../core
       '@tanstack/react-query':
@@ -431,7 +431,7 @@ importers:
 
   libs/ui/modules/system:
     dependencies:
-      '@outcometrik/api':
+      '@app/api':
         specifier: workspace:*
         version: link:../../api
       '@tanstack/react-query':
@@ -443,16 +443,16 @@ importers:
 
   performance/k6:
     dependencies:
-      '@outcometrik/academic':
+      '@app/academic':
         specifier: workspace:*
         version: link:../../libs/ui/modules/academic
-      '@outcometrik/access':
+      '@app/access':
         specifier: workspace:*
         version: link:../../libs/ui/modules/access
-      '@outcometrik/api':
+      '@app/api':
         specifier: workspace:*
         version: link:../../libs/ui/api
-      '@outcometrik/reports':
+      '@app/reports':
         specifier: workspace:*
         version: link:../../libs/ui/modules/reports
     devDependencies:

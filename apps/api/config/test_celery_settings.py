@@ -12,7 +12,7 @@ def test_queue_topology_is_explicit_and_does_not_create_unknown_queues():
     assert app.conf.task_default_queue == "default"
     assert app.conf.task_create_missing_queues is False
     assert all(queue.durable for queue in queues.values())
-    assert all(queue.exchange.name == "outcometrik" for queue in queues.values())
+    assert all(queue.exchange.name == "app" for queue in queues.values())
     assert all(queue.routing_key == queue.name for queue in queues.values())
 
 
@@ -34,9 +34,9 @@ def test_transport_serialization_prefixes_and_visibility_policy_are_explicit():
     assert app.conf.task_protocol == 2
     assert app.conf.result_expires == 86400
     assert app.conf.broker_transport_options["visibility_timeout"] == 7200
-    assert app.conf.broker_transport_options["global_keyprefix"] == "outcometrik:broker:"
+    assert app.conf.broker_transport_options["global_keyprefix"] == "app:broker:"
     assert app.conf.result_backend_transport_options["visibility_timeout"] == 7200
-    assert app.conf.result_backend_transport_options["global_keyprefix"] == "outcometrik:result:"
+    assert app.conf.result_backend_transport_options["global_keyprefix"] == "app:result:"
 
 
 def test_worker_defaults_bound_prefetch_retries_and_execution_time():

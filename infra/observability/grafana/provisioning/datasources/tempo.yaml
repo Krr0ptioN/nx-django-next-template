@@ -29,7 +29,7 @@ datasources:
           - name: Request rate (k6)
             query: 'sum(rate(k6_http_reqs_total[30s]))'
           - name: DB mean query latency (ms)
-            query: 'avg(pg_stat_statements_mean_exec_time_ms{service="outcometrik-db-perf"})'
+            query: 'avg(pg_stat_statements_mean_exec_time_ms{service="app-db-perf"})'
       serviceMap:
         datasourceUid: prometheus
       nodeGraph:

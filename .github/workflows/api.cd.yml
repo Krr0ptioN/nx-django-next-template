@@ -37,7 +37,7 @@ jobs:
         id: image
         shell: bash
         run: |
-          echo "tag=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/outcometrik-api:${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
+          echo "tag=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/app-api:${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
       - name: Build and publish API image
         uses: docker/build-push-action@v6
         with:

@@ -35,7 +35,7 @@ runs:
 
     - name: Run performance & connection-pooling verification guards
       env:
-        POSTGRES_DB: outcometrik_perf
+        POSTGRES_DB: app_perf
       shell: bash
       run: |
         uv --directory apps/api run pytest \
@@ -46,7 +46,7 @@ runs:
 
     - name: Run PostgreSQL query-plan benchmarks
       env:
-        POSTGRES_DB: outcometrik_perf
+        POSTGRES_DB: app_perf
         FAIL_ON_REGRESSION: ${{ inputs.fail_on_regression }}
         FAIL_ON_TARGET_MISS: ${{ inputs.fail_on_target_miss }}
       shell: bash

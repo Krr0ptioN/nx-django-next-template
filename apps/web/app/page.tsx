@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { request } from '@outcometrik/api';
-import { useItemsQuery } from '@outcometrik/example';
-import { useHealthQuery } from '@outcometrik/system';
+import { request } from '@app/api';
+import { useItemsQuery } from '@app/example';
+import { useHealthQuery } from '@app/system';
 import {
   Badge,
   Button,
@@ -15,7 +15,7 @@ import {
   QueryState,
   StatusDot,
   ThemeToggle,
-} from '@outcometrik/ui';
+} from '@app/ui';
 
 interface SessionUser {
   id: number;

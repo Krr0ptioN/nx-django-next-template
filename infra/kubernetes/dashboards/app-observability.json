@@ -1,6 +1,6 @@
 {
-  "uid": "outcometrik-observability",
-  "title": "Outcometrik — Load, Resilience & Observability",
+  "uid": "app-observability",
+  "title": "App — Load, Resilience & Observability",
   "tags": ["application", "k6", "kubernetes"],
   "timezone": "browser",
   "schemaVersion": 39,
@@ -11,7 +11,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Outcometrik Blackbox Health",
+      "title": "App Blackbox Health",
       "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
@@ -57,18 +57,18 @@
     {
       "id": 5,
       "type": "stat",
-      "title": "Outcometrik Ready Pods",
+      "title": "App Ready Pods",
       "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "expr": "sum(kube_pod_status_ready{namespace=\"outcometrik\",condition=\"true\"})", "refId": "A" }]
+      "targets": [{ "expr": "sum(kube_pod_status_ready{namespace=\"app\",condition=\"true\"})", "refId": "A" }]
     },
     {
       "id": 6,
       "type": "stat",
-      "title": "Outcometrik Pod Restarts",
+      "title": "App Pod Restarts",
       "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"outcometrik\"})", "refId": "A" }]
+      "targets": [{ "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"app\"})", "refId": "A" }]
     },
     {
       "id": 7,
@@ -127,18 +127,18 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "Kubernetes Deployment Replicas (ns: outcometrik)",
+      "title": "Kubernetes Deployment Replicas (ns: app)",
       "gridPos": { "x": 0, "y": 20, "w": 12, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "kube_deployment_status_replicas_available{namespace=\"outcometrik\"}",
+          "expr": "kube_deployment_status_replicas_available{namespace=\"app\"}",
           "legendFormat": "{{deployment}}",
           "refId": "A"
         },
         {
-          "expr": "sum(kube_pod_status_ready{namespace=\"outcometrik\",pod=~\"outcometrik-api-.*\",condition=\"true\"})",
-          "legendFormat": "outcometrik-api (Rollout)",
+          "expr": "sum(kube_pod_status_ready{namespace=\"app\",pod=~\"app-api-.*\",condition=\"true\"})",
+          "legendFormat": "app-api (Rollout)",
           "refId": "B"
         }
       ]
@@ -161,11 +161,11 @@
     {
       "id": 13,
       "type": "logs",
-      "title": "Outcometrik Live Application & Worker Logs (Loki)",
+      "title": "App Live Application & Worker Logs (Loki)",
       "gridPos": { "x": 0, "y": 27, "w": 24, "h": 9 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [
-        { "expr": "{namespace=\"outcometrik\"}", "refId": "A" }
+        { "expr": "{namespace=\"app\"}", "refId": "A" }
       ],
       "options": {
         "showTime": true,

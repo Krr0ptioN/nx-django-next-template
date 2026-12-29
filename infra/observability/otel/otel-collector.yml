@@ -28,7 +28,7 @@ exporters:
 
   prometheus:
     endpoint: 0.0.0.0:8889
-    namespace: outcometrik_otel
+    namespace: app_otel
 
 service:
   pipelines:

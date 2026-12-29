@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: outcometrik-default-deny
+  name: app-default-deny
 spec:
   podSelector: {}
   policyTypes:
@@ -11,7 +11,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: outcometrik-allow-internal-and-egress
+  name: app-allow-internal-and-egress
 spec:
   podSelector: {}
   policyTypes:
@@ -57,15 +57,15 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: outcometrik-allow-nodeport-ingress
+  name: app-allow-nodeport-ingress
 spec:
   podSelector:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
         values:
-          - outcometrik-web
-          - outcometrik-registry
+          - app-web
+          - app-registry
   policyTypes:
     - Ingress
   ingress:

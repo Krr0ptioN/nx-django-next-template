@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end automated synthetic backup & restore recovery rehearsal (OPS-02).
-# Seeds synthetic demo data into an isolated database (outcometrik_recovery_test),
+# Seeds synthetic demo data into an isolated database (app_recovery_test),
 # captures pre-backup counts & audit digest, runs backup-db.sh, simulates data loss
 # (drop & recreate DB), runs restore-db.sh, and asserts 100% invariant parity + app health.
 
@@ -9,10 +9,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-TARGET_DB="outcometrik_recovery_test"
+TARGET_DB="app_recovery_test"
 DB_HOST="${POSTGRES_HOST:-localhost}"
 DB_PORT="${POSTGRES_PORT:-5432}"
-DB_USER="${POSTGRES_USER:-outcometrik}"
+DB_USER="${POSTGRES_USER:-app}"
 BACKUP_DIR="${BACKUP_OUTPUT_DIR:-${REPO_ROOT}/infra/backups}"
 EPHEMERAL_PG="false"
 KEEP_DB="false"
@@ -27,13 +27,13 @@ usage() {
 Usage: rehearse-recovery.sh [OPTIONS]
 
 Run a full, automated synthetic-data backup & restore recovery rehearsal against
-an isolated PostgreSQL database (default: outcometrik_recovery_test).
+an isolated PostgreSQL database (default: app_recovery_test).
 
 Options:
-  --target-db NAME    Isolated rehearsal database name (default: outcometrik_recovery_test)
+  --target-db NAME    Isolated rehearsal database name (default: app_recovery_test)
   --host HOST         PostgreSQL host or socket dir (default: $POSTGRES_HOST or localhost)
   --port PORT         PostgreSQL port (default: $POSTGRES_PORT or 5432)
-  --user USER         PostgreSQL user (default: $POSTGRES_USER or outcometrik)
+  --user USER         PostgreSQL user (default: $POSTGRES_USER or app)
   --backup-dir DIR    Directory for temporary dump files (default: infra/backups)
   --ephemeral-pg      Spin up a temporary local PostgreSQL cluster via initdb/pg_ctl
   --keep-db           Do not drop the isolated rehearsal DB after completion
@@ -92,7 +92,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ "${TARGET_DB}" == "outcometrik" || "${TARGET_DB}" == "production" || "${TARGET_DB}" == "prod" || "${TARGET_DB}" == "postgres" ]]; then
+if [[ "${TARGET_DB}" == "app" || "${TARGET_DB}" == "production" || "${TARGET_DB}" == "prod" || "${TARGET_DB}" == "postgres" ]]; then
   echo "ERROR: Refusing to run destructive rehearsal against '${TARGET_DB}'. Use an isolated database name." >&2
   exit 2
 fi
@@ -124,8 +124,8 @@ if [[ "${EPHEMERAL_PG}" == "true" ]]; then
       exit 1
     fi
   done
-  EPHEMERAL_PGDATA="$(mktemp -d /tmp/outcometrik-pgdata.XXXXXX)"
-  EPHEMERAL_SOCK="$(mktemp -d /tmp/outcometrik-pgsock.XXXXXX)"
+  EPHEMERAL_PGDATA="$(mktemp -d /tmp/app-pgdata.XXXXXX)"
+  EPHEMERAL_SOCK="$(mktemp -d /tmp/app-pgsock.XXXXXX)"
   DB_USER="$(id -un)"
   DB_HOST="127.0.0.1"
   DB_PORT="$(( 55000 + (RANDOM % 5000) ))"

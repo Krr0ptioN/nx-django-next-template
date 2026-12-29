@@ -1,4 +1,4 @@
-import { ApiError, request } from '@outcometrik/api';
+import { ApiError, request } from '@app/api';
 import { useQuery } from '@tanstack/react-query';
 
 export interface HealthStatus {

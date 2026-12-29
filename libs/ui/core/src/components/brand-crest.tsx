@@ -56,7 +56,7 @@ export function BrandCrest({
       {!collapsed && (
         <span className="flex min-w-0 flex-col leading-tight">
           <span className="truncate text-[15px] font-semibold tracking-[-0.02em] text-foreground">
-            Outcometrik
+            App
           </span>
           {subtitle && (
             <span className="truncate text-[11.5px] font-normal text-muted-foreground">
@@ -85,7 +85,7 @@ export function BrandCrest({
     return (
       <LinkComp
         href={href}
-        aria-label="Outcometrik home"
+        aria-label="App home"
         data-slot="brand-crest"
         className={sharedClass}
       >
@@ -97,7 +97,7 @@ export function BrandCrest({
   return (
     <a
       href={href}
-      aria-label="Outcometrik home"
+      aria-label="App home"
       data-slot="brand-crest"
       className={sharedClass}
     >

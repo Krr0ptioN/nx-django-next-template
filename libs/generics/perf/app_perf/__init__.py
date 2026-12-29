@@ -1,6 +1,6 @@
-"""Reusable performance measurement and regression tooling for Outcometrik."""
+"""Reusable performance measurement and regression tooling for App."""
 
-from outcometrik_perf.experiments import (
+from app_perf.experiments import (
     ExperimentValidationResult,
     find_default_schema_path,
     load_experiment_file,
@@ -8,7 +8,7 @@ from outcometrik_perf.experiments import (
     validate_experiment_data,
     validate_experiment_file,
 )
-from outcometrik_perf.postgres import (
+from app_perf.postgres import (
     PlanSummary,
     StatementStat,
     TableStorageStat,
@@ -20,7 +20,7 @@ from outcometrik_perf.postgres import (
     pg_cache_hit_ratio,
     reset_pg_stat_statements,
 )
-from outcometrik_perf.regression import (
+from app_perf.regression import (
     ComparisonEntry,
     RegressionReport,
     TargetVerdict,
@@ -29,8 +29,8 @@ from outcometrik_perf.regression import (
     load_targets,
     verdict,
 )
-from outcometrik_perf.report import render_markdown
-from outcometrik_perf.stats import (
+from app_perf.report import render_markdown
+from app_perf.stats import (
     MIN_SAMPLES_FOR_P95,
     SEED_VERSION,
     fmt_bytes,

@@ -77,7 +77,7 @@ def test_database_url_disables_server_side_cursors_by_default_and_preserves_tls(
         monkeypatch,
         {
             "DJANGO_DEBUG": "true",
-            "DATABASE_URL": "postgresql://u:p@ep-pooler.example.com:5432/outcometrik?sslmode=require",
+            "DATABASE_URL": "postgresql://u:p@ep-pooler.example.com:5432/app?sslmode=require",
             "DJANGO_DB_CONN_MAX_AGE": "none",
             "DJANGO_DB_CONN_HEALTH_CHECKS": "true",
             "DJANGO_DB_PREPARE_THRESHOLD": "0",

@@ -1,4 +1,4 @@
-# Outcometrik web
+# App web
 
 Next.js/React frontend with TanStack Query, Tailwind CSS, and a source-owned shadcn/ui button. `components.json` configures future components.
 
@@ -10,7 +10,7 @@ Browser requests use `/api/health/status` on the web origin. Next rewrites `/api
 
 ## Contracts
 
-`@outcometrik/api` (`libs/ui/api`) provides the shared SDK: `request<T>()`, `ApiError`, pagination, and wire types for UUIDs, UTC timestamps, decimal strings, and nullable scores. Errors distinguish unauthorized, forbidden, validation, conflict, unavailable, and unexpected responses. Validation payloads remain in `details`; endpoint-specific responses need runtime validation, as implemented by `@outcometrik/system` (`libs/ui/modules/system/src/features/health/`), which consumes the SDK and owns the health endpoint contract. Requests time out after ten seconds and honor cancellation.
+`@app/api` (`libs/ui/api`) provides the shared SDK: `request<T>()`, `ApiError`, pagination, and wire types for UUIDs, UTC timestamps, decimal strings, and nullable scores. Errors distinguish unauthorized, forbidden, validation, conflict, unavailable, and unexpected responses. Validation payloads remain in `details`; endpoint-specific responses need runtime validation, as implemented by `@app/system` (`libs/ui/modules/system/src/features/health/`), which consumes the SDK and owns the health endpoint contract. Requests time out after ten seconds and honor cancellation.
 
 Requests use same-origin session cookies. Mutations require a Django `csrftoken` cookie or explicit token and send `X-CSRFToken`. AUTH-01 must establish this token before mutations. DRF session authentication may return 403 for unauthenticated users. The server owns authorization, scoring, and publication.
 
@@ -39,7 +39,7 @@ pnpm nx run web:analyze -- export --snapshot local
 
 Tests cover API errors, credential and CSRF handling, loading, retry, empty workspace, and keyboard navigation. CI runs type checking and build explicitly.
 
-Project identifiers use `outcometrik`, including database defaults, Compose project, image names, and Worker name. Existing installations should explicitly retain their previous Compose project name and database/user environment settings until data is migrated. Renaming defaults does not migrate existing volumes or deployed resources.
+Project identifiers use `app`, including database defaults, Compose project, image names, and Worker name. Existing installations should explicitly retain their previous Compose project name and database/user environment settings until data is migrated. Renaming defaults does not migrate existing volumes or deployed resources.
 
 ## Institution administration
 

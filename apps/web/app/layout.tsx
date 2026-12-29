@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 
 const themeInitScript = `(() => {
   try {
-    const stored = window.localStorage.getItem('outcometrik-theme');
+    const stored = window.localStorage.getItem('app-theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     const resolved = stored === 'dark' || stored === 'light'
       ? stored

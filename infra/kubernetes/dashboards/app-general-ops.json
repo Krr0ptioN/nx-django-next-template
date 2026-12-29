@@ -1,6 +1,6 @@
 {
-  "uid": "outcometrik-general-ops",
-  "title": "Outcometrik — General Health, Analytics & Active Load",
+  "uid": "app-general-ops",
+  "title": "App — General Health, Analytics & Active Load",
   "tags": ["application", "operations", "health", "analytics"],
   "timezone": "browser",
   "schemaVersion": 39,
@@ -56,10 +56,10 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Ready Pods (ns: outcometrik)",
+      "title": "Ready Pods (ns: app)",
       "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "expr": "sum(kube_pod_status_ready{namespace=\"outcometrik\",condition=\"true\"})", "refId": "A" }]
+      "targets": [{ "expr": "sum(kube_pod_status_ready{namespace=\"app\",condition=\"true\"})", "refId": "A" }]
     },
     {
       "id": 5,
@@ -67,18 +67,18 @@
       "title": "Pod Restarts (Total)",
       "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [{ "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"outcometrik\"})", "refId": "A" }]
+      "targets": [{ "expr": "sum(kube_pod_container_status_restarts_total{namespace=\"app\"})", "refId": "A" }]
     },
     {
       "id": 6,
       "type": "stat",
-      "title": "PG17 Cache Hit Ratio (outcometrik)",
+      "title": "PG17 Cache Hit Ratio (app)",
       "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2 } },
       "targets": [
         {
-          "expr": "100 * pg_stat_database_blks_hit{datname=\"outcometrik\"} / clamp_min(pg_stat_database_blks_hit{datname=\"outcometrik\"} + pg_stat_database_blks_read{datname=\"outcometrik\"}, 1)",
+          "expr": "100 * pg_stat_database_blks_hit{datname=\"app\"} / clamp_min(pg_stat_database_blks_hit{datname=\"app\"} + pg_stat_database_blks_read{datname=\"app\"}, 1)",
           "refId": "A"
         }
       ]
@@ -90,18 +90,18 @@
       "gridPos": { "x": 0, "y": 4, "w": 8, "h": 7 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [
-        { "expr": "sum by (container) (rate({namespace=\"outcometrik\"}[1m]))", "legendFormat": "{{container}}", "refId": "A" }
+        { "expr": "sum by (container) (rate({namespace=\"app\"}[1m]))", "legendFormat": "{{container}}", "refId": "A" }
       ]
     },
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Active Load — PG17 Connections & Commits/sec (outcometrik)",
+      "title": "Active Load — PG17 Connections & Commits/sec (app)",
       "gridPos": { "x": 8, "y": 4, "w": 8, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "pg_stat_database_numbackends{datname=\"outcometrik\"}", "legendFormat": "Active Connections", "refId": "A" },
-        { "expr": "rate(pg_stat_database_xact_commit{datname=\"outcometrik\"}[1m])", "legendFormat": "Commits / sec", "refId": "B" }
+        { "expr": "pg_stat_database_numbackends{datname=\"app\"}", "legendFormat": "Active Connections", "refId": "A" },
+        { "expr": "rate(pg_stat_database_xact_commit{datname=\"app\"}[1m])", "legendFormat": "Commits / sec", "refId": "B" }
       ]
     },
     {
@@ -122,7 +122,7 @@
       "gridPos": { "x": 0, "y": 11, "w": 8, "h": 7 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [
-        { "expr": "sum(rate({namespace=\"outcometrik\"} |~ \"(?i)(error|exception|traceback| 50[0-9] )\" [1m]))", "legendFormat": "Errors / sec", "refId": "A" }
+        { "expr": "sum(rate({namespace=\"app\"} |~ \"(?i)(error|exception|traceback| 50[0-9] )\" [1m]))", "legendFormat": "Errors / sec", "refId": "A" }
       ]
     },
     {
@@ -132,7 +132,7 @@
       "gridPos": { "x": 8, "y": 11, "w": 8, "h": 7 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [
-        { "expr": "sum(rate({namespace=\"outcometrik\"} |= \"jobs.relay_outbox\" |= \"succeeded\" [1m]))", "legendFormat": "Outbox Relays / sec", "refId": "A" }
+        { "expr": "sum(rate({namespace=\"app\"} |= \"jobs.relay_outbox\" |= \"succeeded\" [1m]))", "legendFormat": "Outbox Relays / sec", "refId": "A" }
       ]
     },
     {
@@ -142,20 +142,20 @@
       "gridPos": { "x": 16, "y": 11, "w": 8, "h": 7 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "rate(pg_stat_database_tup_fetched{datname=\"outcometrik\"}[1m])", "legendFormat": "Fetched/s", "refId": "A" },
-        { "expr": "rate(pg_stat_database_tup_inserted{datname=\"outcometrik\"}[1m])", "legendFormat": "Inserted/s", "refId": "B" },
-        { "expr": "rate(pg_stat_database_tup_updated{datname=\"outcometrik\"}[1m])", "legendFormat": "Updated/s", "refId": "C" },
-        { "expr": "rate(pg_stat_database_tup_deleted{datname=\"outcometrik\"}[1m])", "legendFormat": "Deleted/s", "refId": "D" }
+        { "expr": "rate(pg_stat_database_tup_fetched{datname=\"app\"}[1m])", "legendFormat": "Fetched/s", "refId": "A" },
+        { "expr": "rate(pg_stat_database_tup_inserted{datname=\"app\"}[1m])", "legendFormat": "Inserted/s", "refId": "B" },
+        { "expr": "rate(pg_stat_database_tup_updated{datname=\"app\"}[1m])", "legendFormat": "Updated/s", "refId": "C" },
+        { "expr": "rate(pg_stat_database_tup_deleted{datname=\"app\"}[1m])", "legendFormat": "Deleted/s", "refId": "D" }
       ]
     },
     {
       "id": 13,
       "type": "stat",
-      "title": "PG17 Database Size (outcometrik)",
+      "title": "PG17 Database Size (app)",
       "gridPos": { "x": 0, "y": 18, "w": 6, "h": 6 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "fieldConfig": { "defaults": { "unit": "bytes" } },
-      "targets": [{ "expr": "pg_database_size_bytes{datname=\"outcometrik\"}", "refId": "A" }]
+      "targets": [{ "expr": "pg_database_size_bytes{datname=\"app\"}", "refId": "A" }]
     },
     {
       "id": 14,
@@ -164,20 +164,20 @@
       "gridPos": { "x": 6, "y": 18, "w": 9, "h": 6 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "rate(pg_stat_database_xact_rollback{datname=\"outcometrik\"}[1m])", "legendFormat": "Rollbacks/s", "refId": "A" },
-        { "expr": "pg_stat_database_deadlocks{datname=\"outcometrik\"}", "legendFormat": "Deadlocks (total)", "refId": "B" },
-        { "expr": "rate(pg_stat_database_temp_bytes{datname=\"outcometrik\"}[1m])", "legendFormat": "Temp Bytes/s", "refId": "C" }
+        { "expr": "rate(pg_stat_database_xact_rollback{datname=\"app\"}[1m])", "legendFormat": "Rollbacks/s", "refId": "A" },
+        { "expr": "pg_stat_database_deadlocks{datname=\"app\"}", "legendFormat": "Deadlocks (total)", "refId": "B" },
+        { "expr": "rate(pg_stat_database_temp_bytes{datname=\"app\"}[1m])", "legendFormat": "Temp Bytes/s", "refId": "C" }
       ]
     },
     {
       "id": 15,
       "type": "timeseries",
-      "title": "Kubernetes Workload Availability (ns: outcometrik)",
+      "title": "Kubernetes Workload Availability (ns: app)",
       "gridPos": { "x": 15, "y": 18, "w": 9, "h": 6 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "kube_deployment_status_replicas_available{namespace=\"outcometrik\"}", "legendFormat": "{{deployment}}", "refId": "A" },
-        { "expr": "sum(kube_pod_status_ready{namespace=\"outcometrik\",pod=~\"outcometrik-api-.*\",condition=\"true\"})", "legendFormat": "outcometrik-api (Rollout)", "refId": "B" }
+        { "expr": "kube_deployment_status_replicas_available{namespace=\"app\"}", "legendFormat": "{{deployment}}", "refId": "A" },
+        { "expr": "sum(kube_pod_status_ready{namespace=\"app\",pod=~\"app-api-.*\",condition=\"true\"})", "legendFormat": "app-api (Rollout)", "refId": "B" }
       ]
     },
     {
@@ -213,22 +213,22 @@
     {
       "id": 18,
       "type": "logs",
-      "title": "Outcometrik Errors & Warnings Stream (Loki)",
+      "title": "App Errors & Warnings Stream (Loki)",
       "gridPos": { "x": 0, "y": 31, "w": 12, "h": 8 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [
-        { "expr": "{namespace=\"outcometrik\"} |~ \"(?i)(error|exception|traceback|warn)\"", "refId": "A" }
+        { "expr": "{namespace=\"app\"} |~ \"(?i)(error|exception|traceback|warn)\"", "refId": "A" }
       ],
       "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" }
     },
     {
       "id": 19,
       "type": "logs",
-      "title": "Outcometrik Live Application & Worker Stream (Loki)",
+      "title": "App Live Application & Worker Stream (Loki)",
       "gridPos": { "x": 12, "y": 31, "w": 12, "h": 8 },
       "datasource": { "type": "loki", "uid": "loki" },
       "targets": [
-        { "expr": "{namespace=\"outcometrik\"}", "refId": "A" }
+        { "expr": "{namespace=\"app\"}", "refId": "A" }
       ],
       "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending" }
     }

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from outcometrik_perf.regression import RegressionReport, evaluate_targets
-from outcometrik_perf.stats import fmt_bytes
+from app_perf.regression import RegressionReport, evaluate_targets
+from app_perf.stats import fmt_bytes
 
 
 def render_markdown(
@@ -15,7 +15,7 @@ def render_markdown(
 ) -> str:
     """Render benchmark measurements as GitHub-flavored Markdown."""
     meta = results.get("meta") or {}
-    out: list[str] = ["# Outcometrik Performance Benchmark Summary", ""]
+    out: list[str] = ["# App Performance Benchmark Summary", ""]
     out += ["## Environment", "", "| Item | Value |", "|---|---|"]
     for key, value in meta.items():
         if key != "pg_settings":

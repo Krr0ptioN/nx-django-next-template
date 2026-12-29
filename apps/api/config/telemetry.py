@@ -77,7 +77,7 @@ class JsonTraceFormatter(logging.Formatter):
 
     def __init__(self, service_name: str | None = None) -> None:
         super().__init__()
-        self.service_name = service_name or os.getenv("OTEL_SERVICE_NAME", "outcometrik-api")
+        self.service_name = service_name or os.getenv("OTEL_SERVICE_NAME", "app-api")
 
     def format(self, record: logging.LogRecord) -> str:
         trace_id, span_id = current_trace_ids()
@@ -148,12 +148,12 @@ def configure_telemetry(
         )
         return False
 
-    service_name = os.getenv("OTEL_SERVICE_NAME", "outcometrik-api")
+    service_name = os.getenv("OTEL_SERVICE_NAME", "app-api")
     environment = os.getenv("OTEL_ENVIRONMENT", "development")
     resource = Resource.create(
         {
             "service.name": service_name,
-            "service.namespace": "outcometrik",
+            "service.namespace": "app",
             "deployment.environment": environment,
         }
     )
@@ -257,7 +257,7 @@ def configure_pyroscope() -> bool:
 
     application_name = os.getenv(
         "PYROSCOPE_APPLICATION_NAME",
-        os.getenv("OTEL_SERVICE_NAME", "outcometrik-api"),
+        os.getenv("OTEL_SERVICE_NAME", "app-api"),
     )
     server_address = os.getenv("PYROSCOPE_SERVER_ADDRESS", "http://pyroscope:4040")
     environment = os.getenv("OTEL_ENVIRONMENT", "development")
@@ -291,7 +291,7 @@ def traced_span(
         yield None
         return
 
-    tracer = trace.get_tracer("outcometrik")
+    tracer = trace.get_tracer("app")
     with tracer.start_as_current_span(name, context=parent_context) as span:
         if attributes:
             for key, value in attributes.items():

@@ -49,7 +49,7 @@ def test_default_valkey_broker_and_local_cache_fallback(monkeypatch):
     assert mod.CELERY_RESULT_BACKEND == "redis://valkey:6379/1"
     cache_cfg = mod.CACHES["default"]
     assert cache_cfg["BACKEND"] == "django.core.cache.backends.locmem.LocMemCache"
-    assert cache_cfg["KEY_PREFIX"] == "outcometrik"
+    assert cache_cfg["KEY_PREFIX"] == "app"
     assert cache_cfg["TIMEOUT"] == 300
 
 

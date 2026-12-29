@@ -1,6 +1,6 @@
 # Frontend domain modules
 
-Each module is a workspace library at `libs/ui/modules/<module>/`, published internally as `@outcometrik/<module>`.
+Each module is a workspace library at `libs/ui/modules/<module>/`, published internally as `@app/<module>`.
 
 ```text
 <module>/
@@ -24,11 +24,11 @@ The `system` module currently owns the health feature. Add further system featur
 
 See the [canonical code style guide](../../../docs/CODE_STYLE.md) for dependency, React, API, and validation rules.
 
-`access/` (`@outcometrik/access`, Nx `ui-access`) owns sign-in/session UI and the
+`access/` (`@app/access`, Nx `ui-access`) owns sign-in/session UI and the
 institution administration dashboard. See [its README](access/README.md).
 
-`academic/` (`@outcometrik/academic`, Nx `ui-academic`) owns instructor and
+`academic/` (`@app/academic`, Nx `ui-academic`) owns instructor and
 student workspaces backed by the scoped academic API.
 
-`reports/` (`@outcometrik/reports`, Nx `ui-reports`) owns report features such as
+`reports/` (`@app/reports`, Nx `ui-reports`) owns report features such as
 CSV/PDF export of published outcome results. See [its README](reports/README.md).

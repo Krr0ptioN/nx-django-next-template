@@ -6,7 +6,7 @@ from celery.signals import worker_process_init
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
 
-class OutcometrikTask(Task):
+class AppTask(Task):
     """Shared safe retry defaults for future application tasks."""
 
     abstract = True
@@ -14,7 +14,7 @@ class OutcometrikTask(Task):
     max_retries = 5
 
 
-app = Celery("config", task_cls=OutcometrikTask)
+app = Celery("config", task_cls=AppTask)
 app.config_from_object("django.conf:settings", namespace="CELERY")
 app.autodiscover_tasks()
 

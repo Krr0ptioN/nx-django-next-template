@@ -1,9 +1,9 @@
 @custom-variant dark (&:is(.dark *, [data-theme='dark'] *));
 
 /* ==========================================================================
-   OUTCOMETRIK — Institutional Navy & Gold Design System
+   APP — Institutional Navy & Gold Design System
    OKLCH Hue 254° Cool-Navy Neutrals + Subordinate Hue 78° Academic Gold
-   Canonical token source shared by apps/web, @outcometrik/ui, and Storybook.
+   Canonical token source shared by apps/web, @app/ui, and Storybook.
    ========================================================================== */
 
 :root {
@@ -129,7 +129,7 @@
   --panel-pad: 1rem;
   --item-h: 1.875rem;
 
-  /* Semantic Mapping for shadcn / @outcometrik/ui Primitives */
+  /* Semantic Mapping for shadcn / @app/ui Primitives */
   --background: var(--surface-canvas);
   --foreground: var(--text-primary);
   --card: var(--surface-raised);

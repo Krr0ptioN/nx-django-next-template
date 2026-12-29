@@ -1,6 +1,6 @@
 ---
 name: react-compound-architecture
-description: "SOLID + GoF Compound Component Architecture for complex and organism React components in Outcometrik. Load whenever building or refactoring multi-state, query-backed, or multi-section frontend organisms."
+description: "SOLID + GoF Compound Component Architecture for complex and organism React components in App. Load whenever building or refactoring multi-state, query-backed, or multi-section frontend organisms."
 ---
 
 # React Compound Architecture (SOLID + GoF)
@@ -17,7 +17,7 @@ Instead, apply the **Adapter + Composite (Compound Components) + Factory Method*
 
 ## 2. Async State Handling: `QueryState` & `createQueryState`
 
-`@outcometrik/ui` provides `QueryState` and `createQueryState` ([query-state.tsx](../../../libs/ui/core/src/components/query-state.tsx)):
+`@app/ui` provides `QueryState` and `createQueryState` ([query-state.tsx](../../../libs/ui/core/src/components/query-state.tsx)):
 
 - **Adapter**: Pass the TanStack `query` object directly (`query={analyticsQuery}`) instead of unpacking `isPending`, `isError`, `error`, and `data`.
 - **Factory Method**: Bind each domain module's error formatter once via `createQueryState({ formatError })` so call sites never repeat `format={...}`.
@@ -26,7 +26,7 @@ Instead, apply the **Adapter + Composite (Compound Components) + Factory Method*
 ### Canonical Usage
 
 ```tsx
-import { createQueryState } from '@outcometrik/ui';
+import { createQueryState } from '@app/ui';
 import { cohortErrorMessage } from '../api';
 
 // 1. Bind once per feature/module (Factory Method)

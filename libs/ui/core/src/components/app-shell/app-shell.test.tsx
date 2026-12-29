@@ -33,9 +33,9 @@ const studentNav: ShellNavItem[] = [
 describe('BrandCrest', () => {
   it('links home with accessible label and hides subtitle when collapsed', () => {
     const { rerender } = render(<BrandCrest subtitle="Engineering" />);
-    const link = screen.getByRole('link', { name: 'Outcometrik home' });
+    const link = screen.getByRole('link', { name: 'App home' });
     expect(link).toHaveAttribute('href', '/');
-    expect(screen.getByText('Outcometrik')).toBeInTheDocument();
+    expect(screen.getByText('App')).toBeInTheDocument();
     expect(screen.getByText('Engineering')).toBeInTheDocument();
 
     rerender(<BrandCrest subtitle="Engineering" collapsed />);

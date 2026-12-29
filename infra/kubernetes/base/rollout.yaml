@@ -1,27 +1,27 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Rollout
 metadata:
-  name: outcometrik-api
+  name: app-api
   labels:
-    app.kubernetes.io/name: outcometrik-api
-    app.kubernetes.io/part-of: outcometrik
+    app.kubernetes.io/name: app-api
+    app.kubernetes.io/part-of: app
 spec:
   replicas: 2
   revisionHistoryLimit: 3
   progressDeadlineSeconds: 900
   selector:
     matchLabels:
-      app.kubernetes.io/name: outcometrik-api
+      app.kubernetes.io/name: app-api
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: outcometrik-api
-        app.kubernetes.io/part-of: outcometrik
+        app.kubernetes.io/name: app-api
+        app.kubernetes.io/part-of: app
         # Update with the image tag in kustomization.yaml for each release.
         app.kubernetes.io/version: "0868c5d"
-        release: outcometrik-api-0868c5d
+        release: app-api-0868c5d
     spec:
-      serviceAccountName: outcometrik-api
+      serviceAccountName: app-api
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 30
       securityContext:
@@ -34,10 +34,10 @@ spec:
           whenUnsatisfiable: ScheduleAnyway
           labelSelector:
             matchLabels:
-              app.kubernetes.io/name: outcometrik-api
+              app.kubernetes.io/name: app-api
       containers:
         - name: api
-          image: ghcr.io/krr0ption/outcometrik-api:release
+          image: ghcr.io/krr0ption/app-api:release
           imagePullPolicy: IfNotPresent
           command: ["gunicorn"]
           args:
@@ -52,10 +52,10 @@ spec:
             - name: DJANGO_DEBUG
               value: "false"
             - name: DJANGO_ALLOWED_HOSTS
-              value: outcometrik-api,outcometrik-api-preview
+              value: app-api,app-api-preview
           envFrom:
             - secretRef:
-                name: outcometrik-runtime
+                name: app-runtime
           startupProbe:
             httpGet:
               path: /api/health/status
@@ -92,18 +92,18 @@ spec:
           emptyDir: {}
   strategy:
     blueGreen:
-      activeService: outcometrik-api
-      previewService: outcometrik-api-preview
+      activeService: app-api
+      previewService: app-api-preview
       previewReplicaCount: 1
       autoPromotionEnabled: true
       scaleDownDelaySeconds: 60
       prePromotionAnalysis:
         templates:
-          - templateName: outcometrik-api-pre-promotion
+          - templateName: app-api-pre-promotion
         args:
           - name: deployment-id
             valueFrom:
               fieldRef:
                 fieldPath: spec.template.metadata.labels.release
           - name: candidate-url
-            value: http://outcometrik-api-preview.outcometrik.svc.cluster.local/api/health/status
+            value: http://app-api-preview.app.svc.cluster.local/api/health/status

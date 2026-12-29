@@ -21,7 +21,7 @@ runs:
             return;
           }
           const body = fs.readFileSync(summaryPath, 'utf8');
-          const marker = '<!-- outcometrik-perf-summary -->';
+          const marker = '<!-- app-perf-summary -->';
           const prNumber = context.payload.pull_request.number;
 
           try {

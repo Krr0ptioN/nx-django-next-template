@@ -1,4 +1,4 @@
-# Observability Stack for Outcometrik performance engineering (Stages 1–4).
+# Observability Stack for App performance engineering (Stages 1–4).
 #
 # Stage 1 (default, lightweight):
 #   docker compose -f infra/compose.yaml -f infra/compose.load.yaml \
@@ -40,8 +40,8 @@ services:
   postgres-exporter:
     image: prometheuscommunity/postgres-exporter:v0.16.0
     environment:
-      DATA_SOURCE_URI: 'db-perf:5432/${PERF_POSTGRES_DB:-outcometrik_perf}?sslmode=disable'
-      DATA_SOURCE_USER: ${PERF_POSTGRES_USER:-outcometrik}
+      DATA_SOURCE_URI: 'db-perf:5432/${PERF_POSTGRES_DB:-app_perf}?sslmode=disable'
+      DATA_SOURCE_USER: ${PERF_POSTGRES_USER:-app}
       DATA_SOURCE_PASS: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
       PG_EXPORTER_EXTEND_QUERY_PATH: /etc/postgres_exporter/queries.yaml
       PG_EXPORTER_DISABLE_DEFAULT_METRICS: 'false'
